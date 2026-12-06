@@ -12,7 +12,7 @@ light_SRC    := src/light_main.c
 moisture_SRC := src/moisture_main.c
 ringdump_SRC := tools/ringdump.c
 
-.PHONY: all asan test memcheck clean
+.PHONY: all asan test memcheck soakcheck clean
 .SECONDEXPANSION:
 
 all: $(addprefix build/,$(PROGS))
@@ -33,6 +33,10 @@ test: all
 
 memcheck: all
 	sh tools/memcheck.sh
+
+soakcheck:
+	@test -n "$(SOAK)" || { echo "usage: make soakcheck SOAK=soak/<dir>"; exit 2; }
+	sh tools/soakcheck.sh "$(SOAK)"
 
 clean:
 	rm -rf build

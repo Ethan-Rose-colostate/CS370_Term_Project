@@ -273,6 +273,7 @@ never touches `data/` or `plant.log`.
 | `make test` | Builds, runs `build/light -i 2` for 10 s, kills the moisture child with `kill -9` once, then SIGTERMs the parent. Passes only if the child was re-forked, and both the parent and the new child exited 0. |
 | `make asan` | Builds the same three programs with AddressSanitizer and UBSan into `build/asan/`. `BIN=build/asan sh tools/test_restart.sh` runs the restart test against them. |
 | `make memcheck` | Runs `build/light -i 5` (and its child) under valgrind for 30 s, then SIGTERMs it. Fails if either process reports memory errors or leaks. |
+| `make soakcheck SOAK=soak/<dir>` | Summarizes a soak run (see section 10). |
 | `make clean` | Removes `build/`. |
 
 If `make asan` fails to link because `libasan`/`libubsan` is missing, use
@@ -301,3 +302,18 @@ The pids are in `soak/<dir>/pids`. Options after `start` are passed to
 `build/light` (the real soak passes none). `status` and `stop` act on the
 newest soak unless you give a directory. `soak/` is in `.gitignore`; commit the
 real run by hand with `git add -f soak/<dir>`.
+
+When it has finished, summarize it:
+
+```sh
+make soakcheck SOAK=soak/<dir>
+```
+
+This prints and writes `soak/<dir>/summary.txt`: the first and last log lines,
+the duration, the number of parent heartbeats and any gap between them over 65
+minutes (`GAP_MIN` to change), parent and child RSS at the first and last
+heartbeat and their maximum, child restarts, fault counts (injected `kill -9`,
+light and moisture fault readings, `sensor fault` lines), the alert count, the
+ERROR count, the WARN lines grouped by message, and whether both processes
+logged `exit 0`. It also writes `soak/<dir>/rss.csv` (time, parent RSS kB,
+child RSS kB) for plotting.
