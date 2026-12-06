@@ -77,42 +77,36 @@ Keep the electronics above the soil line; only the probe goes in the pot.
 
 ## 3. Set up the Pi
 
-1. Enable SPI, then reboot:
+On a fresh Raspberry Pi OS Lite, copy or clone the repository onto the Pi, then
+from the repository root run the setup script twice:
 
-   ```sh
-   sudo raspi-config        # Interface Options -> SPI -> Yes
-   sudo reboot
-   ```
+```sh
+sh tools/setup_pi.sh     # 1st run: installs packages, enables SPI
+sudo reboot
+sh tools/setup_pi.sh     # 2nd run: checks, builds, tests
+```
 
-2. Set the time zone. The light read window (8:00–18:00) and the alert window
-   (10:00–18:00) use local time:
+The script stops with a `SETUP FAILED: ...` message at the first problem. It:
 
-   ```sh
-   sudo raspi-config        # Localisation Options -> Timezone
-   ```
+1. installs `gcc make python3 valgrind git` with `apt-get` (uses `sudo`);
+2. enables SPI with `raspi-config nonint do_spi 0`. If SPI was off, it tells
+   you to reboot and run it again, and stops there;
+3. checks that `/dev/gpiochip0` and `/dev/spidev0.0` exist;
+4. prints the date and time zone, and stops unless the time zone is
+   `America/Denver`. The light read window (8:00–18:00) and the alert window
+   (10:00–18:00) use local time. To fix it:
+   `sudo timedatectl set-timezone America/Denver`, then run the script again;
+5. runs `make` and `make test`;
+6. creates `data/`.
 
-3. Check that both devices exist and that your user can open them:
-
-   ```sh
-   ls -l /dev/gpiochip0 /dev/spidev0.0
-   groups                   # should include gpio and spi
-   ```
-
-   If `gpio` or `spi` is missing, run `sudo usermod -aG gpio,spi $USER`, then
-   log out and back in.
-
-4. Install the packages:
-
-   ```sh
-   sudo apt update
-   sudo apt install gcc make python3 valgrind
-   ```
-
-   Also install `git` if you will clone the repository.
+If a program later can't open `/dev/gpiochip0` or `/dev/spidev0.0`, check
+`groups` includes `gpio` and `spi`; if not, run
+`sudo usermod -aG gpio,spi $USER`, then log out and back in.
 
 ## 4. Build
 
-Copy or clone the repository onto the Pi, then from the repository root:
+`tools/setup_pi.sh` already did this. To rebuild after a change, from the
+repository root:
 
 ```sh
 make            # builds build/light, build/moisture, build/ringdump
