@@ -3,3 +3,4 @@ data/*.ring
 data/alerts.log
 *.zip
 *.MOV
+soak/

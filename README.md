@@ -277,3 +277,27 @@ never touches `data/` or `plant.log`.
 
 If `make asan` fails to link because `libasan`/`libubsan` is missing, use
 `make asan CC=clang`.
+
+## 10. 48-hour soak run
+
+From the repository root on the Pi, after `make`:
+
+```sh
+tools/soak.sh start          # creates soak/<YYYY-MM-DD_HHMM>/ and starts build/light
+tools/soak.sh status         # parent and child alive?, last heartbeat line
+tools/soak.sh stop           # SIGTERM the parent early (normally not needed)
+```
+
+`start` runs `build/light` fully detached (`setsid nohup`, stdin from
+`/dev/null`), so it keeps running after you log out of SSH. Its stderr goes
+unedited to `soak/<dir>/plant.log`. A detached helper then:
+
+- after `FAULT_AFTER` seconds (default 86400 = 24 h) runs `kill -9` on the
+  moisture child and appends the date and time to `soak/<dir>/faults.txt`;
+- `SOAK_SECONDS` after the start (default 172800 = 48 h) sends SIGTERM to the
+  parent and appends the stop time to `faults.txt`.
+
+The pids are in `soak/<dir>/pids`. Options after `start` are passed to
+`build/light` (the real soak passes none). `status` and `stop` act on the
+newest soak unless you give a directory. `soak/` is in `.gitignore`; commit the
+real run by hand with `git add -f soak/<dir>`.
