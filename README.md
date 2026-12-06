@@ -2,8 +2,9 @@
 
 A Raspberry Pi watches one potted plant. A parent process monitors light and
 forks a child process that monitors soil moisture. Every reading is stored in a
-crash-safe ring file per sensor, and alerts appear on a status page served on
-the local network. Nothing talks to the internet.
+crash-safe ring file per sensor, and alerts are saved to `data/alerts.log` on
+the drive and shown on a status page served on the local network. There is no
+LED and no phone push. Nothing talks to the internet.
 
 - **Light:** an LM393 photoresistor module's digital output on GPIO17, read
   every 20 minutes between 8:00 and 18:00 local time. Each reading is bright (1)
@@ -11,9 +12,13 @@ the local network. Nothing talks to the internet.
 - **Moisture:** a capacitive probe read through an MCP3008 ADC (channel 0) on
   SPI0 CE0, every 20 minutes, day and night. Each reading is the raw 10-bit
   value (0–1023). The probe reads higher when the soil is drier.
-- **Alerts:** `NOTIFY light: too dark` and `NOTIFY moisture: time to water`,
-  each after 3 out-of-range readings in a row, once per streak, between 10:00
-  and 18:00.
+- **Alerts:** `too dark` (light) and `time to water` (moisture), each after 3
+  out-of-range readings in a row, once per streak, between 10:00 and 18:00.
+  Each alert is appended to `data/alerts.log` as one timestamped line, e.g.
+  `2026-12-06 10:20 light: too dark`, and `fsync`ed. Both monitors save alerts
+  through `notify_alert()` in `src/log.c`: the light monitor calls
+  `notify_alert("light", "too dark")`, and the moisture monitor reports
+  `time to water` with `notify_alert("moisture", "time to water")`.
 - **Restart:** if the moisture child dies, the parent re-forks it with backoff
   (1 s, 2 s, 4 s … up to 60 s, reset after 10 minutes of uptime).
 
@@ -151,7 +156,9 @@ What to expect in the log:
 - Each light reading: `INFO light: bright=<0|1> fault=<0|1>`. Outside 8:00–18:00
   no light readings are taken, and the log says `readings paused`.
 - Each moisture reading: `INFO moisture: raw=<0-1023> fault=<0|1>`.
-- Alerts: `NOTIFY light: too dark` and `NOTIFY moisture: time to water`.
+- Alerts: `NOTIFY light: too dark` and `NOTIFY moisture: time to water`. The
+  same alert is also appended to `data/alerts.log` (see below). If that file
+  can't be written, `ERROR alert: ...` is logged with the errno.
 - A light sensor fault: 3 failed GPIO reads in a row log
   `WARN light: sensor fault`, and `INFO light: sensor recovered` when a read
   succeeds again. An unplugged light module can't be detected, because the
@@ -170,14 +177,16 @@ python3 ui/status.py --log plant.log &
 ```
 
 Find the Pi's address with `hostname -I`, then open `http://<that address>:8080/`
-from a phone or laptop on the same network. The page shows:
+from a phone or laptop on the same network. The page reloads itself every 60
+seconds and shows:
 
+- at the top, the last 20 alerts from `data/alerts.log`, newest first;
 - the latest light and moisture readings, with their times and whether each was
   a fault;
-- the most recent NOTIFY lines from any process;
-- the most recent WARN lines.
+- the most recent WARN lines from `plant.log`.
 
-When the page loads, it sends the phone's clock to the Pi. If the two differ by
+The first time the page loads in a browser tab, it sends the phone's clock to
+the Pi (the 60-second reloads don't repeat the check). If the two differ by
 more than 2 minutes, the status page appends
 `WARN clock: inaccurate needs correction` to `plant.log`. It never changes the
 system clock or any stored readings.
@@ -190,7 +199,7 @@ and it makes no outbound connections.
 | `--log FILE` | `plant.log` |
 | `--port N` | `8080` |
 | `--bind ADDR` | `0.0.0.0` |
-| `--data DIR` | `data` |
+| `--data DIR` | `data` (ring files and `alerts.log`) |
 | `--ringdump PROGRAM` | `build/ringdump` |
 
 ## 7. Read the stored data

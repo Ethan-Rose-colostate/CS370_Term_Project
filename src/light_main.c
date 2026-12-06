@@ -337,10 +337,10 @@ static int too_dark(const char *path, int stored)
 	return 1;
 }
 
-/* Stub: the status page will hook in here. */
+/* Save the alert to data/alerts.log for the status page; errors are logged there. */
 static void notify(const char *what)
 {
-	log_msg(L_INFO, "NOTIFY light", "%s", what);
+	(void)notify_alert("light", "%s", what);
 }
 
 /* One read tick: daytime check, the reading, then the light rules. */

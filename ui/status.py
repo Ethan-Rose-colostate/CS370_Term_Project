@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """LAN status page for the plant monitor.
 
-Serves one page showing the latest light and moisture readings (read with
-build/ringdump), and the most recent NOTIFY and WARN lines from the log.
-The page sends the phone's clock back; if it differs from the device clock
-by more than 2 minutes, a clock warning is appended to the log. The system
-clock and the ring files are never changed.
+Serves one page showing the last 20 alerts from data/alerts.log (newest
+first), the latest light and moisture readings (read with build/ringdump),
+and the most recent WARN lines from the log. The page reloads every 60 s.
+Once per browser tab it sends the phone's clock back; if it differs from the
+device clock by more than 2 minutes, a clock warning is appended to the log.
+The system clock and the ring files are never changed.
 
 This is the only network code in the repo. It only accepts connections from
 private, loopback, or link-local addresses and makes no outbound connections.
@@ -28,12 +29,13 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 CLOCK_TOLERANCE_S = 120
 LOG_TAIL_BYTES = 256 * 1024
-NOTIFY_SHOWN = 20
+ALERTS_SHOWN = 20
+ALERTS_TAIL_BYTES = 64 * 1024
+REFRESH_S = 60
 WARN_SHOWN = 10
 MAX_BODY = 256
 RINGDUMP_TIMEOUT_S = 5
 
-NOTIFY_RE = re.compile(r"^\S+ \S+ [A-Z]+ NOTIFY\b")
 WARN_RE = re.compile(r"^\S+ \S+ WARN ")
 
 
@@ -96,23 +98,40 @@ def latest_record(ringdump, ring):
             "reading": parts[3], "fault": parts[4] != "0"}, None
 
 
-def recent_lines(path):
-    """Most recent NOTIFY and WARN lines (newest first) from the log tail."""
+def tail_lines(path, nbytes):
+    """Whole lines from the last nbytes of a file. Raises OSError."""
+    with open(path, "rb") as f:
+        f.seek(0, os.SEEK_END)
+        size = f.tell()
+        f.seek(max(0, size - nbytes))
+        data = f.read()
+    lines = data.decode("utf-8", "replace").splitlines()
+    if size > nbytes and lines:
+        lines = lines[1:]  # first line may be cut in half
+    return lines
+
+
+def recent_alerts(path):
+    """Last ALERTS_SHOWN lines of the alerts file, newest first, or None
+    if it can't be read. A missing file means no alerts yet."""
     try:
-        with open(path, "rb") as f:
-            f.seek(0, os.SEEK_END)
-            size = f.tell()
-            f.seek(max(0, size - LOG_TAIL_BYTES))
-            data = f.read()
+        lines = tail_lines(path, ALERTS_TAIL_BYTES)
+    except FileNotFoundError:
+        return []
     except OSError as e:
         log("WARN", f"read {path} failed (errno={e.errno})")
-        return None, None
-    lines = data.decode("utf-8", "replace").splitlines()
-    if size > LOG_TAIL_BYTES and lines:
-        lines = lines[1:]  # first line may be cut in half
-    notify = [l for l in lines if NOTIFY_RE.match(l)][-NOTIFY_SHOWN:]
-    warn = [l for l in lines if WARN_RE.match(l)][-WARN_SHOWN:]
-    return notify[::-1], warn[::-1]
+        return None
+    return [l for l in lines if l.strip()][-ALERTS_SHOWN:][::-1]
+
+
+def recent_warnings(path):
+    """Most recent WARN lines (newest first) from the log tail."""
+    try:
+        lines = tail_lines(path, LOG_TAIL_BYTES)
+    except OSError as e:
+        log("WARN", f"read {path} failed (errno={e.errno})")
+        return None
+    return [l for l in lines if WARN_RE.match(l)][-WARN_SHOWN:][::-1]
 
 
 def reading_row(name, rec, why, light):
@@ -129,9 +148,9 @@ def reading_row(name, rec, why, light):
             f"<td>{html.escape(rec['time'])}</td><td>{fault}</td></tr>")
 
 
-def line_list(lines, empty):
+def line_list(lines, empty, what="log file"):
     if lines is None:
-        return "<p>log file not readable</p>"
+        return f"<p>{html.escape(what)} not readable</p>"
     if not lines:
         return f"<p>{empty}</p>"
     items = "".join(f"<li><code>{html.escape(l)}</code></li>" for l in lines)
@@ -143,6 +162,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="{refresh}">
 <title>Plant Monitor</title>
 <style>
 body {{ font-family: sans-serif; margin: 16px; background: #fff; color: #1e293b; }}
@@ -154,18 +174,24 @@ code {{ white-space: pre-wrap; word-break: break-word; }}
 <body>
 <h1>Plant Monitor</h1>
 <p>Device time: {now}</p>
+<h2>Alerts</h2>
+{alerts}
 <h2>Latest readings</h2>
 <table>
 <tr><th></th><th>Reading</th><th>Time</th><th>Fault</th></tr>
 {light}
 {moisture}
 </table>
-<h2>Notifications</h2>
-{notify}
 <h2>Warnings</h2>
 {warn}
 <p id="clock">Checking clock&hellip;</p>
 <script>
+// Check the clock once per tab, so the 60 s reload doesn't log a warning
+// every minute while the clock is off.
+if (sessionStorage.getItem("clockChecked")) {{
+  document.getElementById("clock").textContent = "Clock checked earlier in this tab.";
+}} else {{
+sessionStorage.setItem("clockChecked", "1");
 fetch("/time", {{method: "POST", headers: {{"Content-Type": "application/json"}},
                 body: JSON.stringify({{ms: Date.now()}})}})
   .then(r => r.json())
@@ -175,6 +201,7 @@ fetch("/time", {{method: "POST", headers: {{"Content-Type": "application/json"}}
       : "Device clock matches this phone (within 2 min).";
   }})
   .catch(() => {{ document.getElementById("clock").textContent = "Clock check failed."; }});
+}}
 </script>
 </body>
 </html>
@@ -184,6 +211,7 @@ fetch("/time", {{method: "POST", headers: {{"Content-Type": "application/json"}}
 def make_handler(args):
     light_ring = os.path.join(args.data, "light.ring")
     moisture_ring = os.path.join(args.data, "moisture.ring")
+    alerts_log = os.path.join(args.data, "alerts.log")
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "PlantMonitor"
@@ -222,12 +250,14 @@ def make_handler(args):
                 return
             light, lwhy = latest_record(args.ringdump, light_ring)
             moist, mwhy = latest_record(args.ringdump, moisture_ring)
-            notify, warn = recent_lines(args.log)
+            alerts = recent_alerts(alerts_log)
+            warn = recent_warnings(args.log)
             page = PAGE.format(
+                refresh=REFRESH_S,
                 now=html.escape(time.strftime("%Y-%m-%d %H:%M:%S")),
+                alerts=line_list(alerts, "No alerts yet.", alerts_log),
                 light=reading_row("Light", light, lwhy, True),
                 moisture=reading_row("Moisture", moist, mwhy, False),
-                notify=line_list(notify, "No notifications."),
                 warn=line_list(warn, "No warnings."))
             self.send(200, "text/html; charset=utf-8", page)
 
@@ -267,7 +297,7 @@ def main():
     p.add_argument("--log", default="plant.log", help="daemon log file (default plant.log)")
     p.add_argument("--port", type=int, default=8080, help="port (default 8080)")
     p.add_argument("--bind", default="0.0.0.0", help="address to listen on (default 0.0.0.0)")
-    p.add_argument("--data", default="data", help="directory with the ring files (default data)")
+    p.add_argument("--data", default="data", help="directory with the ring files and alerts.log (default data)")
     p.add_argument("--ringdump", default="build/ringdump", help="ringdump program (default build/ringdump)")
     args = p.parse_args()
 

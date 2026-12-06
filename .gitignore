@@ -1,4 +1,5 @@
 build/
 data/*.ring
+data/alerts.log
 *.zip
 *.MOV

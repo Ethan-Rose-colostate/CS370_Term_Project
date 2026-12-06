@@ -71,7 +71,7 @@ Known gap: if the parent itself crashes, nothing restarts it. A small separate s
 | PAR (quantum) light sensor, about $300, measures the light plants actually use | Photoresistor module, about $2 | It only knows bright vs dark at one threshold (set by the module's trimmer), so only "too dark" can be detected, not too much light or how much light the plant gets |
 | Calibrated soil moisture sensor, $100+ | Capacitive probe + MCP3008 ADC, about $8 | Readings are relative and change with soil type and pot. We compare against an expected range, not an absolute moisture level |
 | Battery-backed clock (RTC) | No clock battery; time is corrected from the owner's phone | After a power cut, timestamps are wrong until the phone connects, then they are re-stamped |
-| Push notifications to the owner's phone from anywhere | LAN status page or an LED on the device | The owner only sees alerts when at home or on the same network |
+| Push notifications to the owner's phone from anywhere | Alerts saved to `data/alerts.log` on the drive and shown on the LAN status page; no LED, no phone push | The owner only sees alerts when at home or on the same network |
 | Waterproof enclosure | Electronics kept above the soil line | Water can still reach the electronics; probe failures are handled in the failure-mode table |
 | Months of real dry-out cycles to test with | A few real cycles, plus recorded data replayed faster | Replayed data is labeled as replayed in logs, the report, and the demo. The 48-hour soak and the demo use live sensors |
 
@@ -121,3 +121,4 @@ Each partner reviews every change to the other's parts.
 - The "too high / too low" light alerts were replaced by "too dark" only (3 dark readings in a row, once per dark streak, 10:00–18:00).
 - Hang detection was dropped: the parent only notices the moisture child exiting (`SIGCHLD`), not hanging.
 - Light retention is about 72 days, not 30 (30 readings a day across 2,160 slots).
+- LED alert dropped; alerts are saved to data/alerts.log instead.
