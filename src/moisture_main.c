@@ -1,7 +1,8 @@
 /*
  * Moisture monitor: reads the capacitive soil probe through an MCP3008 ADC
  * (channel 0) on /dev/spidev0.0 every interval and stores each raw 10-bit
- * reading in the moisture ring file.
+ * reading in the moisture ring file. After DRY_RUN dry, non-fault readings in a
+ * row it saves a "time to water" alert, once per dry streak, 10:00-18:00.
  *
  * Exit codes: 0 on SIGTERM/SIGINT, 1 on fatal error, 2 on bad usage.
  */
@@ -35,12 +36,26 @@
 #define DEFAULT_INTERVAL_S	1200
 #define HEARTBEAT_S		3600
 #define DEFAULT_RING		"data/moisture.ring"
+/* Raw reading above this counts as dry (higher = drier). Calibrated probe:
+ * about 835 in dry air, about 355 in water. Tune against soil checked by hand. */
+#ifndef DRY_THRESHOLD
+#define DRY_THRESHOLD		700
+#endif
+#define DRY_RUN			3	/* dry readings in a row = time to water */
+/* "time to water" notifications in [NOTIFY_START_H, NOTIFY_END_H), local time. */
+#ifndef NOTIFY_START_H
+#define NOTIFY_START_H		10
+#endif
+#ifndef NOTIFY_END_H
+#define NOTIFY_END_H		18
+#endif
 
 struct stats {
 	unsigned long readings;
 	unsigned long faults;
 	unsigned long store_errors;
 	unsigned rail_run;	/* consecutive at-rail reads, capped at RAIL_COUNT */
+	int notified;		/* "time to water" sent for this dry streak */
 };
 
 static void usage(FILE *f, const char *prog)
@@ -159,7 +174,12 @@ static int at_rail(uint16_t raw)
 	return raw <= RAIL_LOW_MAX || raw >= RAIL_HIGH_MIN;
 }
 
-static void take_reading(struct ring *ring, int *dev, struct stats *st)
+/*
+ * Take, store and log one reading; *rec gets what was read. Returns 0 if the
+ * record was stored, -1 if not.
+ */
+static int take_reading(struct ring *ring, int *dev, struct stats *st,
+			struct ring_record *rec)
 {
 	uint32_t ts = now_unix();
 	uint16_t raw = 0;
@@ -183,13 +203,98 @@ static void take_reading(struct ring *ring, int *dev, struct stats *st)
 	if (fault)
 		st->faults++;
 	st->readings++;
+	rec->seq = 0;
+	rec->ts = ts;
+	rec->reading = raw;
+	rec->fault = fault;
 	if (ring_append(ring, ts, raw, fault) < 0) {
 		st->store_errors++;
 		log_msg(L_WARN, "moisture", "reading not stored (raw=%u fault=%u)",
 			(unsigned)raw, (unsigned)fault);
-		return;
+		return -1;
 	}
 	log_msg(L_INFO, "moisture", "raw=%u fault=%u", (unsigned)raw, (unsigned)fault);
+	return 0;
+}
+
+/* At-rail readings are suspect (probe unplugged or shorted), never dry. */
+static int is_dry(const struct ring_record *r)
+{
+	return !r->fault && !at_rail(r->reading) && r->reading > DRY_THRESHOLD;
+}
+
+/* Local hour 0..23, or -1 if the clock can't be read. */
+static int local_hour(void)
+{
+	time_t now = time(NULL);
+	struct tm tm;
+
+	if (now == (time_t)-1 || !localtime_r(&now, &tm)) {
+		log_msg(L_WARN, "moisture", "local time unavailable (errno=%d)", errno);
+		return -1;
+	}
+	return tm.tm_hour;
+}
+
+static struct ring_record ring_scratch[RING_SLOTS];	/* for ring_read_all() */
+
+/*
+ * Called on a dry, non-fault reading. True if it and the stored readings
+ * before it make DRY_RUN dry, non-fault readings in a row. A stored reading
+ * is the newest record itself; if it couldn't be stored, the DRY_RUN - 1
+ * newest records are checked alongside it.
+ */
+static int dry_streak(const char *path, int stored)
+{
+	const struct ring_record *top[DRY_RUN] = { NULL };
+	size_t need = stored ? DRY_RUN : DRY_RUN - 1;
+	size_t n, bad;
+
+	if (ring_read_all(path, ring_scratch, &n, &bad) < 0)
+		return 0;	/* logged by the store */
+	/* Keep the `need` highest sequence numbers, newest first. */
+	for (size_t i = 0; i < n; i++) {
+		const struct ring_record *r = &ring_scratch[i];
+		size_t k = 0;
+
+		while (k < need && top[k] && top[k]->seq > r->seq)
+			k++;
+		if (k == need)
+			continue;
+		for (size_t j = need - 1; j > k; j--)
+			top[j] = top[j - 1];
+		top[k] = r;
+	}
+	for (size_t k = 0; k < need; k++) {
+		if (!top[k] || !is_dry(top[k]))
+			return 0;
+	}
+	return 1;
+}
+
+/* One read tick: the reading, then the time-to-water rule. */
+static void moisture_tick(struct ring *ring, const char *path, int *dev,
+			  struct stats *st)
+{
+	struct ring_record rec;
+	int stored = take_reading(ring, dev, st, &rec) == 0;
+	int h;
+
+	if (rec.fault || at_rail(rec.reading))
+		return;		/* a suspect reading neither starts nor ends a dry streak */
+	if (!is_dry(&rec)) {
+		st->notified = 0;	/* a wet reading ends the dry streak */
+		return;
+	}
+	if (!dry_streak(path, stored))
+		return;
+	log_msg(L_WARN, "moisture", "dry (%d dry readings in a row, raw=%u > %d)",
+		DRY_RUN, (unsigned)rec.reading, DRY_THRESHOLD);
+	h = local_hour();
+	if (!st->notified && (h < 0 || (h >= NOTIFY_START_H && h < NOTIFY_END_H))) {
+		(void)notify_alert("moisture", "time to water");
+		st->notified = 1;
+	}
 }
 
 static int make_timer(long secs, const char *what)
@@ -292,7 +397,7 @@ int main(int argc, char **argv)
 
 	log_msg(L_INFO, "moisture", "heartbeat: started, interval %lds, ring %s",
 		interval, path);
-	take_reading(ring, &dev, &st);
+	moisture_tick(ring, path, &dev, &st);
 
 	for (;;) {
 		struct pollfd pfd[3] = {
@@ -335,7 +440,7 @@ int main(int argc, char **argv)
 			if (exp > 1)
 				log_msg(L_WARN, "moisture", "missed %llu read ticks",
 					(unsigned long long)(exp - 1));
-			take_reading(ring, &dev, &st);
+			moisture_tick(ring, path, &dev, &st);
 		}
 		if (pfd[2].revents & POLLIN) {
 			if (read_timer(hb_fd, "heartbeat", &exp) < 0)
