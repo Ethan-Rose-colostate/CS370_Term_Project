@@ -92,7 +92,7 @@ Known gap: if the parent itself crashes, nothing restarts it. A small separate s
 | Fault: parent killed | `kill -9` the light process | Child keeps storing moisture readings; light readings and heartbeats stop |
 | Fault: power cut | Pull the power 10 times, including during writes | 0 bad records read back; at most 1 record lost per cut |
 | Fault: SD write fails | Make the data file read-only | Error logged; 3-in-a-row check keeps working from memory |
-| Fault: clock wrong | Pull the power for 1 hour, then open the status page from a phone | Timestamps corrected; clock warning logged |
+| Fault: clock wrong | Pull the power for 1 hour, then open the status page from a phone | Clock warning logged; stored timestamps unchanged. |
 | D comparison | Repeat the 10 power cuts with `fsync` turned off | Report bad and lost records with vs without `fsync` |
 | E comparison | Run both sensors in one process and crash the moisture side 10 times | Report light readings missed: one process vs two |
 
