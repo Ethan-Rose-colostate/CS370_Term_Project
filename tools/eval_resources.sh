@@ -7,23 +7,25 @@
 # With a duration, runs build/light at its real interval (-i 1200, which
 # forks build/moisture -i 1200) in a temp directory, once idle and, if
 # stress-ng is installed, once more under stress-ng --cpu 4. Each process
-# is sampled with ps -o pid,etime,time,rss,comm right after the child is up
-# and again at the end, and the run is then SIGTERMed and must exit 0.
-# CPU time / elapsed = (TIME at end - TIME at start) / (ETIME at end -
-# ETIME at start), so the process's startup is left out. RSS is shown at
-# start and end. If the child is not the same pid at the end, the run
-# fails.
+# is sampled right after the child is up and again at the end, and the run
+# is then SIGTERMed and must exit 0. A sample is ps -o pid,etime,rss,comm
+# plus the CPU time from /proc/<pid>/stat: utime + stime, in clock ticks
+# (getconf CLK_TCK per second, usually 100). CPU time / elapsed = (CPU at
+# end - CPU at start) / (ETIME at end - ETIME at start), so the process's
+# startup is left out. RSS is shown at start and end. If the child is not
+# the same pid at the end, the run fails.
 #
 # With -p, takes running pids (e.g. the soak's, from soak/<dir>/pids) and
-# samples each once: CPU time / elapsed = TIME / ETIME since that process
+# samples each once: CPU time / elapsed = CPU / ETIME since that process
 # started, RSS is now. A process is labelled parent (light), child
 # (moisture), or by its command name.
 #
-# ps prints TIME in whole seconds, so each CPU time is up to 1 s low: over a
-# short run of a process that sleeps for 20 minutes at a time, 0 s is
-# expected. Longer runs give finer percentages.
+# CPU time is exact to one clock tick, but ps prints ETIME in whole
+# seconds, so each elapsed time is within 1 s: a 60 s run's percentage is
+# within about 2% of itself, and longer runs are closer.
 #
-# Raw ps samples and light.log (stderr of parent and child) go to
+# Raw samples (ticks pid etime rss comm) and light.log (stderr of parent
+# and child) go to
 # eval/resources/<YYYY-MM-DD_HHMMSS>/<idle|loaded>/. Exits 1 if a run
 # fails. BIN=build/asan runs it against the sanitizer build.
 set -u
@@ -31,6 +33,7 @@ set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd) || exit 1
 INTERVAL=1200
 STRESS_CPUS=4
+HZ=$(getconf CLK_TCK) || exit 1
 
 usage() {
 	echo "usage: $0 seconds | $0 -p pid..." >&2
@@ -53,9 +56,14 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 
-# One ps line (no header) for pid $1, or fail if it is gone.
+# "ticks pid etime rss comm" for pid $1: utime + stime from /proc/$1/stat
+# (fields 14 and 15; the comm in field 2 may hold spaces, so fields are
+# counted after its closing parenthesis), then ps. Fails if it is gone.
 sample() {
-	ps -o pid= -o etime= -o time= -o rss= -o comm= -p "$1"
+	t=$(awk '{ sub(/.*\) /, ""); print $12 + $13 }' "/proc/$1/stat" 2>/dev/null) &&
+		[ -n "$t" ] || return 1
+	p=$(ps -o pid= -o etime= -o rss= -o comm= -p "$1") || return 1
+	echo "$t $p"
 }
 
 # awk helper: seconds from ps [[dd-]hh:]mm:ss
@@ -76,14 +84,14 @@ header() {
 		"Process" "Pid" "Load" "CPU (s)" "Elapsed" "CPU/elapsed" "RSS (kB)"
 }
 
-# line NAME LOAD START_PS END_PS: one row from two ps lines.
+# line NAME LOAD START END: one row from two samples.
 line() {
-	printf "%s\n%s\n" "$3" "$4" | awk -v name="$1" -v ld="$2" "$TOSECS"'
-	NR == 1 { pid = $1; e0 = tosecs($2); c0 = tosecs($3); r0 = $4 }
+	printf "%s\n%s\n" "$3" "$4" | awk -v name="$1" -v ld="$2" -v hz="$HZ" "$TOSECS"'
+	NR == 1 { c0 = $1; pid = $2; e0 = tosecs($3); r0 = $4 }
 	NR == 2 {
-		e = tosecs($2) - e0
-		c = tosecs($3) - c0
-		printf "%-9s %-8s %-8s %-11d %-10d %-12s %s -> %s\n", name, pid, ld,
+		c = ($1 - c0) / hz
+		e = tosecs($3) - e0
+		printf "%-9s %-8s %-8s %-11.2f %-10d %-12s %s -> %s\n", name, pid, ld,
 			c, e, (e > 0 ? sprintf("%.3f%%", 100 * c / e) : "-"), r0, $4
 	}'
 }
@@ -114,6 +122,7 @@ run() {
 	p1=$(sample "$PARENT") || die "$1: parent $PARENT not running at the end"
 	c1=$(sample "$child") || die "$1: child $child not running at the end (re-forked?)"
 	{
+		echo "ticks pid etime rss comm (CLK_TCK $HZ)"
 		echo "start"
 		echo "$p0"
 		echo "$c0"
@@ -144,11 +153,13 @@ if [ "${1:-}" = "-p" ]; then
 		''|*[!0-9]*) die "bad pid '$pid'" ;;
 		esac
 		s=$(sample "$pid") || die "no process $pid"
-		echo "$s" | awk "$TOSECS"'{
-			name = $5 == "light" ? "parent" : $5 == "moisture" ? "child" : $5
-			e = tosecs($2)
-			c = tosecs($3)
-			printf "%-9s %-8s %-8s %-11d %-10d %-12s %s\n", name, $1, "-",
+		echo "$s" | awk -v hz="$HZ" "$TOSECS"'{
+			cmd = $0
+			sub(/^ *[^ ]+ +[^ ]+ +[^ ]+ +[^ ]+ +/, "", cmd)		# comm may hold spaces
+			name = cmd == "light" ? "parent" : cmd == "moisture" ? "child" : cmd
+			c = $1 / hz
+			e = tosecs($3)
+			printf "%-9s %-8s %-8s %-11.2f %-10d %-12s %s\n", name, $2, "-",
 				c, e, (e > 0 ? sprintf("%.3f%%", 100 * c / e) : "-"), $4
 		}'
 	done
@@ -181,7 +192,7 @@ else
 fi
 
 echo
-echo "CPU time / elapsed between the start and end samples (ps TIME is whole seconds); RSS start -> end"
+echo "CPU time / elapsed between the start and end samples (CPU from /proc/<pid>/stat, elapsed from ps ETIME); RSS start -> end"
 header
 for p in parent child; do
 	for l in $loads; do
