@@ -50,7 +50,7 @@ Known gap: if the parent itself crashes, nothing restarts it. A small separate s
 | Parent (light monitor) | Crashes or is killed | Light readings stop appearing in storage, and the hourly heartbeat lines stop | Light monitoring stops; the child keeps monitoring moisture | No new light readings, and no heartbeat check lines after the crash |
 | Storage | Power lost mid-write | On boot, every slot's CRC is checked | A slot with a bad CRC is treated as empty; at most the record being written is lost | `INFO store: light.ring slot 1407 bad CRC, discarded` |
 | Storage | SD write fails (`write()`/`fsync()` returns an error) | Return value checked on every call | Keep running; hold the last 2 readings in memory; retry the write next reading | `ERROR store: fsync failed (errno=5), holding in memory` |
-| System clock | Wrong clock after power cut | Clock is not equal to returned phone time when notifcations are sent, any power loss | Keep taking and logging measurements, relog and time stamp when new clock is acessed via phone connection | `WARN clock: inaccurate needs correction` |
+| System clock | Wrong clock after power cut | When the status page is opened from a phone, the device clock is checked against the phone's clock (off by more than 2 minutes) | Keep taking and logging measurements, and log a clock warning. Stored timestamps are not corrected | `WARN clock: inaccurate needs correction` |
 
 ## Storage and data
 
@@ -70,7 +70,7 @@ Known gap: if the parent itself crashes, nothing restarts it. A small separate s
 |---|---|---|
 | PAR (quantum) light sensor, about $300, measures the light plants actually use | Photoresistor module, about $2 | It only knows bright vs dark at one threshold (set by the module's trimmer), so only "too dark" can be detected, not too much light or how much light the plant gets |
 | Calibrated soil moisture sensor, $100+ | Capacitive probe + MCP3008 ADC, about $8 | Readings are relative and change with soil type and pot. We compare against an expected range, not an absolute moisture level |
-| Battery-backed clock (RTC) | No clock battery; time is corrected from the owner's phone | After a power cut, timestamps are wrong until the phone connects, then they are re-stamped |
+| Battery-backed clock (RTC) | No clock battery; the clock is checked against the owner's phone | After a power cut, timestamps can be wrong. When the phone opens the status page, the wrong clock is detected and a warning is logged, but stored timestamps are not corrected |
 | Push notifications to the owner's phone from anywhere | Alerts saved to `data/alerts.log` on the drive and shown on the LAN status page; no LED, no phone push | The owner only sees alerts when at home or on the same network |
 | Waterproof enclosure | Electronics kept above the soil line | Water can still reach the electronics; probe failures are handled in the failure-mode table |
 | Months of real dry-out cycles to test with | A few real cycles, plus recorded data replayed faster | Replayed data is labeled as replayed in logs, the report, and the demo. The 48-hour soak and the demo use live sensors |
@@ -122,3 +122,4 @@ Each partner reviews every change to the other's parts.
 - Hang detection was dropped: the parent only notices the moisture child exiting (`SIGCHLD`), not hanging.
 - Light retention is about 72 days, not 30 (30 readings a day across 2,160 slots).
 - LED alert dropped; alerts are saved to data/alerts.log instead.
+- Clock re-stamping dropped; a wrong clock is detected and logged, not corrected.
