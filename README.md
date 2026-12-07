@@ -297,6 +297,45 @@ The pids are in `soak/<dir>/pids`. Options after `start` are passed to
 newest soak unless you give a directory. `soak/` is in `.gitignore`; commit the
 real run by hand with `git add -f soak/<dir>`.
 
+### How the real soak was started
+
+The real soak was started unattended at boot, so the Pi could be moved to the
+plant first. This is the crontab entry, exactly as installed on the Pi:
+
+```
+@reboot cd /home/eholland/CS370_Term_Project && for i in $(seq 60); do [ "$(timedatectl show -p NTPSynchronized --value)" = yes ] && break; sleep 5; done; [ -f soak_autostart ] && rm soak_autostart && tools/soak.sh start >> soak_boot.log 2>&1
+```
+
+At every boot it waits up to 5 minutes (60 × 5 s) for the clock to sync
+(`NTPSynchronized=yes`), then goes on either way. Only if the file
+`soak_autostart` exists in the repository root does it delete that file and run
+`tools/soak.sh start`, with the output appended to `soak_boot.log` in the
+repository root. Deleting the file first means the soak starts once. The entry
+stays in the crontab, but later boots do nothing unless `soak_autostart` is
+created again.
+
+Setup, from the repository root on the Pi:
+
+```sh
+cd ~/CS370_Term_Project
+mv data data_before_soak && mkdir data    # start from empty rings and alerts
+touch soak_autostart
+(crontab -l 2>/dev/null; echo '<the line above>') | crontab -
+crontab -l                                # check the entry
+sudo shutdown now
+```
+
+Then the Pi was moved, the probe put in the soil, and the Pi powered on. The
+soak started at 2026-12-06 12:31.
+
+To check that it started:
+
+```sh
+tools/soak.sh status    # parent and child alive, last heartbeat line
+ls soak/                # a new soak/<YYYY-MM-DD_HHMM>/ directory
+cat soak_boot.log       # output of tools/soak.sh start
+```
+
 When it has finished, summarize it:
 
 ```sh
