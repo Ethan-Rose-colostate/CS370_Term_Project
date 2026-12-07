@@ -2,7 +2,7 @@
 
 ![Architecture](docs/architecture.svg)
 
-At boot the light monitor calls `fork()` and the child execs the moisture program: the parent process is the light monitor and the child process is the moisture monitor, each single-threaded and sleeping on a 20-minute timer (`timerfd`). When the child's timer fires, it reads the moisture probe over SPI through an MCP3008 ADC (`/dev/spidev0.0`), day or night. If the reading is in the expected range, or out of range while either of the previous 2 readings was in range (treated as a one-off), it is stored. If it is the 3rd out-of-range reading in a row and the time is between 10 am and 6 pm, the child also sends a "time to water" notification to the LAN status page or an LED, never the internet. In every case the value and its time are stored.
+At boot the light monitor calls `fork()` and the child execs the moisture program: the parent process is the light monitor and the child process is the moisture monitor, each single-threaded and sleeping on a 20-minute timer (`timerfd`). When the child's timer fires, it reads the moisture probe over SPI through an MCP3008 ADC (`/dev/spidev0.0`), day or night. If the reading is in the expected range, or out of range while either of the previous 2 readings was in range (treated as a one-off), it is stored. If it is the 3rd out-of-range reading in a row and the time is between 10 am and 6 pm, the child also saves a "time to water" alert to `data/alerts.log`, where it is shown on the LAN status page; it is never sent to the internet. In every case the value and its time are stored.
 
 | Component | Job | Menu mechanism |
 |---|---|---|
@@ -44,7 +44,7 @@ Known gap: if the parent itself crashes, nothing restarts it. A small separate s
 
 | Component | What fails | How we detect it | What the system does | What the log shows |
 |---|---|---|---|---|
-| Moisture probe | Unplugged, or shorted by water | ADC reads at a rail (0–5 or 1018–1023) on 3 reads in a row | Store the reading with a fault flag. It is not traeted/counted as a real reading. The status page / LED shows "moisture sensor fault" | `WARN moisture: raw=1023 at rail x3, sensor fault` |
+| Moisture probe | Unplugged, or shorted by water | ADC reads at a rail (0–5 or 1018–1023) on 3 reads in a row | Store the reading with a fault flag. It is not traeted/counted as a real reading. The status page shows the sensor fault | `WARN moisture: raw=1023 at rail x3, sensor fault` |
 | Light sensor | GPIO read error | The GPIO read on `/dev/gpiochip0` fails 3 times (retries 100 ms apart, reopening the line) | Store a fault record (not counted as dark), try again in 20 min. 3 fault records in a row log a sensor fault; the next good reading logs recovery. Child moisture monitoring is continued. An unplugged module can't be detected: the input still reads 0 or 1 | `2026-11-28 14:20 WARN light: sensor fault`, then `2026-11-28 15:20 INFO light: sensor recovered` |
 | Child (moisture monitor) | Crashes or is killed | Parent receives `SIGCHLD`; `waitpid()` gives the exit status | Re-fork with backoff (1 s, 2 s, 4 s … max 60 s, reset after 10 min of uptime); not re-forked with `--no-restart`. Light monitoring keeps running | `2026-11-28 14:20 ERROR parent: child pid 812 died (signal 9), re-fork #2 in 2 s` |
 | Parent (light monitor) | Crashes or is killed | Light readings stop appearing in storage, and the hourly heartbeat lines stop | Light monitoring stops; the child keeps monitoring moisture | No new light readings, and no heartbeat check lines after the crash |
