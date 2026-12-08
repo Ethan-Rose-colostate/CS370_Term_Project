@@ -3,7 +3,7 @@
 
 ## How the project went
 
-The software side went faster than the hardware side. By late November, the majority of the software had been built but had not been run on the Pi. When I finally had the Pi at my place, getting it running took most of a day. It was still set up with a different WiFi, and my wifi blocked device-to-device connections, which made it hard to connect to. Once I could connect, the moisture sensor read 0 every time because a wire had come loose in transport. I had to rework the breadboard to find where the wire went but got it working in the end. After I got everything working, I wrote a script to instruct it to start the soak next time it gets power. After it was set up and had power, I was able to connect to it via wifi and confirmed its successful startup and data logging.
+The software side went faster than the hardware side. By late November, the majority of the software had been built but had not been run on the Pi. When I finally had the Pi at my place, getting it running took most of a day. It was still set up for my partner's Wi-Fi, so it never joined my network and I couldn't reach it until I added my Wi-Fi to its boot drive. Once I could connect, the moisture sensor read 0 every time because a wire had come loose in transport. I had to rework the breadboard to find where the wire went but got it working in the end. After I got everything working, I set up a boot-time script so it would start the soak the next time it got power. After it was set up and had power, I was able to connect to it via wifi and confirmed its successful startup and data logging.
 
 
 ## Where Claude Code worked well
