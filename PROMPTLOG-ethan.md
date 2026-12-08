@@ -20,7 +20,7 @@ The transcripts are in `transcripts/Ethan R/`. Times are local (Mountain).
 
 ## Episode 3 (Debugging with hardware feedback)
 
-- **Session:** ⟨session id⟩, Dec 8, 09:35–09:36
+- **Session:** 0c7d961, Dec 8, 09:35–09:36
 - **Prompt:** Gave the agent real output from the 48-hour soak on the Pi: `data/alerts.log` showed `light: too dark` at 17:11 on both Dec 6 and Dec 7, and the light readings from 15:00–18:00 showed bright through 16:11 and dark from 16:31 on both days. Asked it to explain why the alert fired, using `src/light_main.c` and DESIGN.md, and whether it was a bug or a design limitation. No changes under `src/` because of the feature freeze.
 - **What the agent did:** Traced each reading to the code that handled it: 16:11 bright reset the streak, 16:31 and 16:51 made 1 and 2 dark readings, and at 17:11 `too_dark()` found 3 dark, non-fault records inside the 10:00–18:00 window, so it alerted once. 17:31 and 17:51 were blocked by the once-per-streak flag. It concluded the code matched DESIGN.md exactly and the problem was the design: with a fixed window ending at 18:00, the alert fires every evening when dusk comes before about 17:20, which covers autumn through winter. Early-December sunset in Colorado is around 16:35, so both alerts were due to nightfall. It proposed computing sunset on the device from a configured latitude and longitude and ending the alert window a margin before it.
 - **What I decided:** Not to patch it during the feature freeze, since the soak and evaluation have to measure the frozen code. I picked the computed-sunset fix as future work over the agent's cheaper alternatives, because a learned-dusk rule would break during a cloudy week.
@@ -28,7 +28,7 @@ The transcripts are in `transcripts/Ethan R/`. Times are local (Mountain).
 
 ## Episode 4 (Review of partner's work)
 
-- **Session:** ⟨session id from transcripts/Ethan R/⟩, Dec 8, 09:26–09:28
+- **Session:** 0c7d961, Dec 8, 09:26–09:28
 - **Prompt:** In a fresh session, asked the agent to review Evan's commit `afbca92` ("moisture monitor sends time to water after 3 dry readings") against DESIGN.md's alert rules and mechanism-E restart behavior and CLAUDE.md's rules, with file:line findings ordered by severity, flagging which ones could change behavior during a child restart or the soak. Review only, no file changes.
 - **What the agent did:** Built a copy of the commit (`make` and `make test` passed) and found nine issues. The three biggest are:
   1. Duplicate alerts after a restart. The "already alerted" flag is kept only in the child's memory, so every re-fork starts at 0 and, while the soil is dry, sends a second "time to water" for the same streak. Killing the child 10 times during a dry spell could produce 10 extra alerts.
