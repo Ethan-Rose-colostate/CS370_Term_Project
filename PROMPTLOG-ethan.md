@@ -20,19 +20,23 @@ The transcripts are in `transcripts/Ethan R/`. Times are local (Mountain).
 
 ## Episode 3 (Debugging with hardware feedback)
 
-- **Session:** (Tuesday Dec 8, Pi measurement session; to be filled in)
-- **Prompt:**
-- **What the agent did:**
-- **What I decided:**
-- **What changed:**
+- **Session:** ⟨session id⟩, Dec 8, 09:35–09:36
+- **Prompt:** Gave the agent real output from the 48-hour soak on the Pi: `data/alerts.log` showed `light: too dark` at 17:11 on both Dec 6 and Dec 7, and the light readings from 15:00–18:00 showed bright through 16:11 and dark from 16:31 on both days. Asked it to explain why the alert fired, using `src/light_main.c` and DESIGN.md, and whether it was a bug or a design limitation. No changes under `src/` because of the feature freeze.
+- **What the agent did:** Traced each reading to the code that handled it: 16:11 bright reset the streak, 16:31 and 16:51 made 1 and 2 dark readings, and at 17:11 `too_dark()` found 3 dark, non-fault records inside the 10:00–18:00 window, so it alerted once. 17:31 and 17:51 were blocked by the once-per-streak flag. It concluded the code matched DESIGN.md exactly and the problem was the design: with a fixed window ending at 18:00, the alert fires every evening when dusk comes before about 17:20, which covers autumn through winter. Early-December sunset in Colorado is around 16:35, so both alerts were due to nightfall. It proposed computing sunset on the device from a configured latitude and longitude and ending the alert window a margin before it.
+- **What I decided:** Not to patch it during the feature freeze, since the soak and evaluation have to measure the frozen code. I picked the computed-sunset fix as future work over the agent's cheaper alternatives, because a learned-dusk rule would break during a cloudy week.
+- **What changed:** Two false "too dark" alerts in the soak are now explained and documented instead of counted as working detection. Real hardware showed something no lab-machine test could: a two-minute run never crosses a sunset, but a 48-hour soak in December crosses two.
 
 ## Episode 4 (Review of partner's work)
 
-- **Session:** (tonight: review of Evan's `afbca92`; to be filled in)
-- **Prompt:**
-- **What the agent did:**
-- **What I decided:**
-- **What changed:**
+- **Session:** ⟨session id from transcripts/Ethan R/⟩, Dec 8, 09:26–09:28
+- **Prompt:** In a fresh session, asked the agent to review Evan's commit `afbca92` ("moisture monitor sends time to water after 3 dry readings") against DESIGN.md's alert rules and mechanism-E restart behavior and CLAUDE.md's rules, with file:line findings ordered by severity, flagging which ones could change behavior during a child restart or the soak. Review only, no file changes.
+- **What the agent did:** Built a copy of the commit (`make` and `make test` passed) and found nine issues. The three biggest are:
+  1. Duplicate alerts after a restart. The "already alerted" flag is kept only in the child's memory, so every re-fork starts at 0 and, while the soil is dry, sends a second "time to water" for the same streak. Killing the child 10 times during a dry spell could produce 10 extra alerts.
+  2. A crash loop fakes a dry streak. A new child takes a reading immediately on startup, and the parent re-forks after 1 s, 2 s, 4 s. One real dry reading plus two quick restarts makes "3 in a row" in about 3 seconds instead of 40 minutes.
+  3. DESIGN.md promises a memory fallback that isn't there. The failure table says the last 2 readings are held in memory if storage writes fail, but the code keeps no readings in memory and checks stale records from the file instead, which could raise a false "time to water".
+
+- **What I decided:** Findings 1 and 2 are the most important, because they're where my part (restarting the child) and Evan's part (once-per-streak alerts) meet. Neither of us would have seen them reviewing our own code. I agreed with the agent that the fix belongs in the child's alert logic, not in a slower backoff. None of these affected the soak, because the soil never went dry, so with the feature freeze in place I didn't change Evan's code.
+- **What changed:** Unfortunately the review was done too late and there was little to no time between Evan's commit and when the soak had to start. As a result, the review got pushed back.
 
 ## Episode 5
 
