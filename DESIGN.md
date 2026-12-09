@@ -8,7 +8,7 @@ At boot the light monitor calls `fork()` and the child execs the moisture progra
 |---|---|---|
 | Parent (light monitor) | Reads a photoresistor module's digital output on GPIO17 (`/dev/gpiochip0`) every 20 min between 8:00 and 18:00 only; each reading is bright (1) or dark (0) compared to the module's trimmer threshold. 3 dark readings in a row (fault records don't count and break the streak) mean "too dark", notified once per dark streak between 10:00 and 18:00. On `SIGCHLD` it logs the exit and re-forks the moisture child with backoff 1 s, 2 s, 4 s … up to 60 s, reset after 10 minutes of child uptime (`--no-restart` leaves the child dead). Writes an hourly heartbeat line: child liveness, RSS of both processes, light readings, faults, store errors, and restarts | E |
 | Child (moisture monitor) | Reads moisture over SPI (MCP3008, `/dev/spidev0.0`), day and night, every 20 min; same check, notifies "time to water" 10 am–6 pm | E (isolated, so a water-damaged sensor can't stop light monitoring) |
-| Storage layer (shared code) | One fixed-size ring file per sensor (30 days × 72 slots, 16 B records + CRC); a record is kept for 30 days, then overwritten by waiting data or, if none is waiting, cleared and marked free; if a record must be stored and no slot is free, the oldest is overwritten; append + `fsync` per record; reads the last 2 records for the check | D |
+| Storage layer (shared code) | One fixed-size ring file per sensor (30 days × 72 slots, 16 B records + CRC); if a record must be stored and no slot is free, the oldest is overwritten; append + `fsync` per record; reads the last 2 records for the check | D |
 
 ### Data-flow rates
 
@@ -30,7 +30,7 @@ D: Custom storage layer
 
 Component: the shared storage layer used by both processes. It keeps one fixed-size ring file per sensor (30 days × 72 slots), with 16-byte records that each carry a CRC, and it fsyncs after every record.
 
-Justification: Our alert rule only fires after three out-of-range readings in a row, so every decision depends on the last two stored readings being present and correct. A device sitting on a windowsill gets bumped, unplugged, and power-cycled. If a power cut lost the history, a dry plant’s alert would be delayed by up to another hour. If it left a half-written record that read back as valid, it could send a false “water now,” and a plant owner who waters on a false alarm is overwatering, the exact failure we exist to prevent. That rules out a plain append file, hence a crash-consistent log with a CRC on every record and an fsync after each write. Because the device runs unattended for months, the file is a fixed-size ring: a record is kept for 30 days, then overwritten by waiting data or, if none is waiting, cleared and marked free; if a record must be stored and no slot is free, the oldest is overwritten, so the SD card can never fill.
+Justification: Our alert rule only fires after three out-of-range readings in a row, so every decision depends on the last two stored readings being present and correct. A device sitting on a windowsill gets bumped, unplugged, and power-cycled. If a power cut lost the history, a dry plant’s alert would be delayed by up to another hour. If it left a half-written record that read back as valid, it could send a false “water now,” and a plant owner who waters on a false alarm is overwatering, the exact failure we exist to prevent. That rules out a plain append file, hence a crash-consistent log with a CRC on every record and an fsync after each write. Because the device runs unattended for months, the file is a fixed-size ring: if a record must be stored and no slot is free, the oldest is overwritten, so the SD card can never fill.
 
 E: Multi-process architecture with restart
 
@@ -49,7 +49,7 @@ Known gap: if the parent itself crashes, nothing restarts it. A small separate s
 | Child (moisture monitor) | Crashes or is killed | Parent receives `SIGCHLD`; `waitpid()` gives the exit status | Re-fork with backoff (1 s, 2 s, 4 s … max 60 s, reset after 10 min of uptime); not re-forked with `--no-restart`. Light monitoring keeps running | `2026-11-28 14:20 ERROR parent: child pid 812 died (signal 9), re-fork #2 in 2 s` |
 | Parent (light monitor) | Crashes or is killed | Light readings stop appearing in storage, and the hourly heartbeat lines stop | Light monitoring stops; the child keeps monitoring moisture | No new light readings, and no heartbeat check lines after the crash |
 | Storage | Power lost mid-write | On boot, every slot's CRC is checked | A slot with a bad CRC is treated as empty; at most the record being written is lost | `INFO store: light.ring slot 1407 bad CRC, discarded` |
-| Storage | SD write fails (`write()`/`fsync()` returns an error) | Return value checked on every call | Keep running; hold the last 2 readings in memory; retry the write next reading | `ERROR store: fsync failed (errno=5), holding in memory` |
+| Storage | SD write fails (`write()`/`fsync()` returns an error) | Return value checked on every call | Keep running; the reading is lost (it is not held in memory); the next reading tries again | `ERROR store: moisture.ring fsync failed (errno=5)`, then `WARN moisture: reading not stored (raw=N fault=0)` |
 | System clock | Wrong clock after power cut | When the status page is opened from a phone, the device clock is checked against the phone's clock (off by more than 2 minutes) | Keep taking and logging measurements, and log a clock warning. Stored timestamps are not corrected | `WARN clock: inaccurate needs correction` |
 
 ## Storage and data
@@ -60,7 +60,7 @@ Known gap: if the parent itself crashes, nothing restarts it. A small separate s
 
 **Format:** fixed-size 16-byte binary records: sequence number (4 B), timestamp (4 B), reading (2 B), fault flag (1 B), unused (1 B), CRC32 (4 B).
 
-**Retention:** 30 days (72 slots × 30 days per sensor, about 70 KB total, fixed). Light only fills 30 slots a day (3 readings per hour for 10 hours), so its 2,160 slots hold about 72 days of light data. A record is kept for 30 days, then overwritten by waiting data or, if none is waiting, cleared and marked free; if a record must be stored and no slot is free, the oldest is overwritten. The SD card can never fill.
+**Retention:** 30 days (72 slots × 30 days per sensor, about 70 KB total, fixed). Light only fills 30 slots a day (3 readings per hour for 10 hours), so its 2,160 slots hold about 72 days of light data. If a record must be stored and no slot is free, the oldest is overwritten. The SD card can never fill.
 
 **Power loss mid-write:** each record is `fsync`ed as soon as it is written. On boot, every record's CRC is checked, and any record with a bad CRC is treated as empty. At most the one record being written when power died is lost.
 
@@ -73,7 +73,7 @@ Known gap: if the parent itself crashes, nothing restarts it. A small separate s
 | Battery-backed clock (RTC) | No clock battery; the clock is checked against the owner's phone | After a power cut, timestamps can be wrong. When the phone opens the status page, the wrong clock is detected and a warning is logged, but stored timestamps are not corrected |
 | Push notifications to the owner's phone from anywhere | Alerts saved to `data/alerts.log` on the drive and shown on the LAN status page; no LED, no phone push | The owner only sees alerts when at home or on the same network |
 | Waterproof enclosure | Electronics kept above the soil line | Water can still reach the electronics; probe failures are handled in the failure-mode table |
-| Months of real dry-out cycles to test with | A few real cycles, plus recorded data replayed faster | Replayed data is labeled as replayed in logs, the report, and the demo. The 48-hour soak and the demo use live sensors |
+| Months of real dry-out cycles to test with | A few real cycles, plus test builds with scripted readings and short intervals | No recorded data was replayed. Scripted readings are labeled as a test build in the report. The 48-hour soak and the demo use live sensors |
 
 **Narrowed claim:** for one plant in one pot, the device alerts when moisture has been out of the expected range, or light has been dark, for 3 readings in a row (40 minutes), between 10 am and 6 pm.
 
@@ -91,7 +91,7 @@ Known gap: if the parent itself crashes, nothing restarts it. A small separate s
 | Fault: child killed | `kill -9` the moisture process 10 times | Re-forked every time; 0 light readings missed |
 | Fault: parent killed | `kill -9` the light process | Child keeps storing moisture readings; light readings and heartbeats stop |
 | Fault: power cut | Pull the power 10 times, including during writes | 0 bad records read back; at most 1 record lost per cut |
-| Fault: SD write fails | Make the data file read-only | Error logged; 3-in-a-row check keeps working from memory |
+| Fault: SD write fails | Make the data file read-only | Error logged; the reading is lost and the next reading tries again |
 | Fault: clock wrong | Pull the power for 1 hour, then open the status page from a phone | Clock warning logged; stored timestamps unchanged. |
 | D comparison | Repeat the 10 power cuts with `fsync` turned off | Report bad and lost records with vs without `fsync` |
 | E comparison | Run both sensors in one process and crash the moisture side 10 times | Report light readings missed: one process vs two |
@@ -123,3 +123,6 @@ Each partner reviews every change to the other's parts.
 - Light retention is about 72 days, not 30 (30 readings a day across 2,160 slots).
 - LED alert dropped; alerts are saved to data/alerts.log instead.
 - The 10:00–18:00 "too dark" alert window runs past sunset in winter: the soak sent "too dark" at 17:11 on Dec 6 and Dec 7, which was just nightfall. Not changed because of the feature freeze; the planned fix is to calculate sunset from the device's latitude and longitude and end the alert window a little before it (see EVALUATION.md §6).
+- Storage has no 30-day expiry: the ring overwrites the oldest slot when it is full, and slots are never cleared or marked free.
+- A failed write is not held in memory: the error is logged, that reading is lost, and the next reading tries again (EVALUATION.md row 6).
+- No recorded data was replayed: the soak used live sensors, and accuracy and restart tests used test builds with scripted readings.
