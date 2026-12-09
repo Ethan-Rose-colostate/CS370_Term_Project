@@ -1,0 +1,327 @@
+2026-12-06 12:31 INFO parent: started moisture child pid 1803
+2026-12-06 12:31 INFO store: light.ring opened: 0 valid, 0 bad, next slot 0 seq 1
+2026-12-06 12:31 INFO light: heartbeat: started, interval 1200s, ring data/light.ring
+2026-12-06 12:31 INFO store: moisture.ring opened: 0 valid, 0 bad, next slot 0 seq 1
+2026-12-06 12:31 INFO moisture: heartbeat: started, interval 1200s, ring data/moisture.ring
+2026-12-06 12:31 INFO light: bright=0 fault=0
+2026-12-06 12:31 INFO moisture: raw=474 fault=0
+2026-12-06 12:51 INFO moisture: raw=481 fault=0
+2026-12-06 12:51 INFO light: bright=1 fault=0
+2026-12-06 13:11 INFO moisture: raw=480 fault=0
+2026-12-06 13:11 INFO light: bright=1 fault=0
+2026-12-06 13:31 INFO moisture: raw=481 fault=0
+2026-12-06 13:31 INFO light: bright=1 fault=0
+2026-12-06 13:31 INFO moisture: heartbeat: readings=4 faults=0 store_errors=0
+2026-12-06 13:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=4 faults=0 store_errors=0, restarts=0
+2026-12-06 13:51 INFO moisture: raw=482 fault=0
+2026-12-06 13:51 INFO light: bright=1 fault=0
+2026-12-06 14:11 INFO moisture: raw=481 fault=0
+2026-12-06 14:11 INFO light: bright=1 fault=0
+2026-12-06 14:31 INFO light: bright=1 fault=0
+2026-12-06 14:31 INFO moisture: raw=483 fault=0
+2026-12-06 14:31 INFO moisture: heartbeat: readings=7 faults=0 store_errors=0
+2026-12-06 14:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=7 faults=0 store_errors=0, restarts=0
+2026-12-06 14:51 INFO light: bright=1 fault=0
+2026-12-06 14:51 INFO moisture: raw=482 fault=0
+2026-12-06 15:11 INFO light: bright=1 fault=0
+2026-12-06 15:11 INFO moisture: raw=481 fault=0
+2026-12-06 15:31 INFO light: bright=1 fault=0
+2026-12-06 15:31 INFO moisture: raw=481 fault=0
+2026-12-06 15:31 INFO moisture: heartbeat: readings=10 faults=0 store_errors=0
+2026-12-06 15:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=10 faults=0 store_errors=0, restarts=0
+2026-12-06 15:51 INFO light: bright=1 fault=0
+2026-12-06 15:51 INFO moisture: raw=480 fault=0
+2026-12-06 16:11 INFO moisture: raw=481 fault=0
+2026-12-06 16:11 INFO light: bright=1 fault=0
+2026-12-06 16:31 INFO light: bright=0 fault=0
+2026-12-06 16:31 INFO moisture: raw=480 fault=0
+2026-12-06 16:31 INFO moisture: heartbeat: readings=13 faults=0 store_errors=0
+2026-12-06 16:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=13 faults=0 store_errors=0, restarts=0
+2026-12-06 16:51 INFO light: bright=0 fault=0
+2026-12-06 16:51 INFO moisture: raw=480 fault=0
+2026-12-06 17:11 INFO moisture: raw=480 fault=0
+2026-12-06 17:11 INFO light: bright=0 fault=0
+2026-12-06 17:11 WARN light: too dark (3 dark readings in a row)
+2026-12-06 17:11 INFO NOTIFY light: too dark
+2026-12-06 17:31 INFO light: bright=0 fault=0
+2026-12-06 17:31 INFO moisture: raw=479 fault=0
+2026-12-06 17:31 INFO moisture: heartbeat: readings=16 faults=0 store_errors=0
+2026-12-06 17:31 WARN light: too dark (3 dark readings in a row)
+2026-12-06 17:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=16 faults=0 store_errors=0, restarts=0
+2026-12-06 17:51 INFO moisture: raw=480 fault=0
+2026-12-06 17:51 INFO light: bright=0 fault=0
+2026-12-06 17:51 WARN light: too dark (3 dark readings in a row)
+2026-12-06 18:11 INFO light: outside 08:00-18:00, readings paused
+2026-12-06 18:11 INFO moisture: raw=480 fault=0
+2026-12-06 18:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-06 18:31 INFO moisture: raw=480 fault=0
+2026-12-06 18:31 INFO moisture: heartbeat: readings=19 faults=0 store_errors=0
+2026-12-06 18:51 INFO moisture: raw=480 fault=0
+2026-12-06 19:11 INFO moisture: raw=480 fault=0
+2026-12-06 19:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-06 19:31 INFO moisture: raw=478 fault=0
+2026-12-06 19:31 INFO moisture: heartbeat: readings=22 faults=0 store_errors=0
+2026-12-06 19:51 INFO moisture: raw=480 fault=0
+2026-12-06 20:11 INFO moisture: raw=480 fault=0
+2026-12-06 20:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-06 20:31 INFO moisture: raw=480 fault=0
+2026-12-06 20:31 INFO moisture: heartbeat: readings=25 faults=0 store_errors=0
+2026-12-06 20:51 INFO moisture: raw=480 fault=0
+2026-12-06 21:11 INFO moisture: raw=480 fault=0
+2026-12-06 21:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-06 21:31 INFO moisture: raw=480 fault=0
+2026-12-06 21:31 INFO moisture: heartbeat: readings=28 faults=0 store_errors=0
+2026-12-06 21:51 INFO moisture: raw=480 fault=0
+2026-12-06 22:11 INFO moisture: raw=479 fault=0
+2026-12-06 22:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-06 22:31 INFO moisture: raw=479 fault=0
+2026-12-06 22:31 INFO moisture: heartbeat: readings=31 faults=0 store_errors=0
+2026-12-06 22:51 INFO moisture: raw=480 fault=0
+2026-12-06 23:11 INFO moisture: raw=480 fault=0
+2026-12-06 23:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-06 23:31 INFO moisture: raw=481 fault=0
+2026-12-06 23:31 INFO moisture: heartbeat: readings=34 faults=0 store_errors=0
+2026-12-06 23:51 INFO moisture: raw=479 fault=0
+2026-12-07 00:11 INFO moisture: raw=480 fault=0
+2026-12-07 00:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-07 00:31 INFO moisture: raw=480 fault=0
+2026-12-07 00:31 INFO moisture: heartbeat: readings=37 faults=0 store_errors=0
+2026-12-07 00:51 INFO moisture: raw=479 fault=0
+2026-12-07 01:11 INFO moisture: raw=479 fault=0
+2026-12-07 01:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-07 01:31 INFO moisture: raw=479 fault=0
+2026-12-07 01:31 INFO moisture: heartbeat: readings=40 faults=0 store_errors=0
+2026-12-07 01:51 INFO moisture: raw=479 fault=0
+2026-12-07 02:11 INFO moisture: raw=479 fault=0
+2026-12-07 02:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-07 02:31 INFO moisture: raw=480 fault=0
+2026-12-07 02:31 INFO moisture: heartbeat: readings=43 faults=0 store_errors=0
+2026-12-07 02:51 INFO moisture: raw=479 fault=0
+2026-12-07 03:11 INFO moisture: raw=478 fault=0
+2026-12-07 03:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-07 03:31 INFO moisture: raw=478 fault=0
+2026-12-07 03:31 INFO moisture: heartbeat: readings=46 faults=0 store_errors=0
+2026-12-07 03:51 INFO moisture: raw=477 fault=0
+2026-12-07 04:11 INFO moisture: raw=478 fault=0
+2026-12-07 04:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-07 04:31 INFO moisture: raw=480 fault=0
+2026-12-07 04:31 INFO moisture: heartbeat: readings=49 faults=0 store_errors=0
+2026-12-07 04:51 INFO moisture: raw=480 fault=0
+2026-12-07 05:11 INFO moisture: raw=479 fault=0
+2026-12-07 05:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-07 05:31 INFO moisture: raw=479 fault=0
+2026-12-07 05:31 INFO moisture: heartbeat: readings=52 faults=0 store_errors=0
+2026-12-07 05:51 INFO moisture: raw=479 fault=0
+2026-12-07 06:11 INFO moisture: raw=478 fault=0
+2026-12-07 06:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-07 06:31 INFO moisture: raw=480 fault=0
+2026-12-07 06:31 INFO moisture: heartbeat: readings=55 faults=0 store_errors=0
+2026-12-07 06:51 INFO moisture: raw=479 fault=0
+2026-12-07 07:11 INFO moisture: raw=479 fault=0
+2026-12-07 07:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=17 faults=0 store_errors=0, restarts=0
+2026-12-07 07:31 INFO moisture: raw=478 fault=0
+2026-12-07 07:31 INFO moisture: heartbeat: readings=58 faults=0 store_errors=0
+2026-12-07 07:51 INFO moisture: raw=478 fault=0
+2026-12-07 08:11 INFO light: inside 08:00-18:00, readings resumed
+2026-12-07 08:11 INFO light: bright=1 fault=0
+2026-12-07 08:11 INFO moisture: raw=480 fault=0
+2026-12-07 08:31 INFO light: bright=1 fault=0
+2026-12-07 08:31 INFO moisture: raw=478 fault=0
+2026-12-07 08:31 INFO moisture: heartbeat: readings=61 faults=0 store_errors=0
+2026-12-07 08:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=19 faults=0 store_errors=0, restarts=0
+2026-12-07 08:51 INFO moisture: raw=479 fault=0
+2026-12-07 08:51 INFO light: bright=1 fault=0
+2026-12-07 09:11 INFO moisture: raw=479 fault=0
+2026-12-07 09:11 INFO light: bright=1 fault=0
+2026-12-07 09:31 INFO moisture: raw=479 fault=0
+2026-12-07 09:31 INFO light: bright=1 fault=0
+2026-12-07 09:31 INFO moisture: heartbeat: readings=64 faults=0 store_errors=0
+2026-12-07 09:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=22 faults=0 store_errors=0, restarts=0
+2026-12-07 09:51 INFO moisture: raw=478 fault=0
+2026-12-07 09:51 INFO light: bright=1 fault=0
+2026-12-07 10:11 INFO moisture: raw=479 fault=0
+2026-12-07 10:11 INFO light: bright=1 fault=0
+2026-12-07 10:31 INFO moisture: raw=479 fault=0
+2026-12-07 10:31 INFO light: bright=1 fault=0
+2026-12-07 10:31 INFO moisture: heartbeat: readings=67 faults=0 store_errors=0
+2026-12-07 10:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=25 faults=0 store_errors=0, restarts=0
+2026-12-07 10:51 INFO light: bright=1 fault=0
+2026-12-07 10:51 INFO moisture: raw=478 fault=0
+2026-12-07 11:11 INFO light: bright=1 fault=0
+2026-12-07 11:11 INFO moisture: raw=479 fault=0
+2026-12-07 11:31 INFO moisture: raw=478 fault=0
+2026-12-07 11:31 INFO light: bright=1 fault=0
+2026-12-07 11:31 INFO moisture: heartbeat: readings=70 faults=0 store_errors=0
+2026-12-07 11:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=28 faults=0 store_errors=0, restarts=0
+2026-12-07 11:51 INFO light: bright=1 fault=0
+2026-12-07 11:51 INFO moisture: raw=480 fault=0
+2026-12-07 12:11 INFO moisture: raw=479 fault=0
+2026-12-07 12:11 INFO light: bright=1 fault=0
+2026-12-07 12:31 INFO light: bright=1 fault=0
+2026-12-07 12:31 INFO moisture: raw=480 fault=0
+2026-12-07 12:31 INFO moisture: heartbeat: readings=73 faults=0 store_errors=0
+2026-12-07 12:31 INFO parent: heartbeat: child pid 1803 alive, rss parent=1520 kB child=1532 kB, light readings=31 faults=0 store_errors=0, restarts=0
+2026-12-07 12:31 ERROR parent: child pid 1803 died (signal 9), re-fork #1 in 1 s
+2026-12-07 12:31 INFO parent: started moisture child pid 3623
+2026-12-07 12:31 INFO store: moisture.ring opened: 73 valid, 0 bad, next slot 73 seq 74
+2026-12-07 12:31 INFO moisture: heartbeat: started, interval 1200s, ring data/moisture.ring
+2026-12-07 12:31 INFO moisture: raw=480 fault=0
+2026-12-07 12:51 INFO light: bright=1 fault=0
+2026-12-07 12:51 INFO moisture: raw=480 fault=0
+2026-12-07 13:11 INFO light: bright=1 fault=0
+2026-12-07 13:11 INFO moisture: raw=479 fault=0
+2026-12-07 13:31 INFO light: bright=1 fault=0
+2026-12-07 13:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=34 faults=0 store_errors=0, restarts=1
+2026-12-07 13:31 INFO moisture: raw=479 fault=0
+2026-12-07 13:31 INFO moisture: heartbeat: readings=4 faults=0 store_errors=0
+2026-12-07 13:51 INFO light: bright=1 fault=0
+2026-12-07 13:51 INFO moisture: raw=478 fault=0
+2026-12-07 14:11 INFO light: bright=1 fault=0
+2026-12-07 14:11 INFO moisture: raw=481 fault=0
+2026-12-07 14:31 INFO light: bright=1 fault=0
+2026-12-07 14:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=37 faults=0 store_errors=0, restarts=1
+2026-12-07 14:31 INFO moisture: raw=481 fault=0
+2026-12-07 14:31 INFO moisture: heartbeat: readings=7 faults=0 store_errors=0
+2026-12-07 14:51 INFO light: bright=1 fault=0
+2026-12-07 14:51 INFO moisture: raw=482 fault=0
+2026-12-07 15:11 INFO light: bright=1 fault=0
+2026-12-07 15:11 INFO moisture: raw=482 fault=0
+2026-12-07 15:31 INFO light: bright=1 fault=0
+2026-12-07 15:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=40 faults=0 store_errors=0, restarts=1
+2026-12-07 15:31 INFO moisture: raw=482 fault=0
+2026-12-07 15:31 INFO moisture: heartbeat: readings=10 faults=0 store_errors=0
+2026-12-07 15:51 INFO light: bright=1 fault=0
+2026-12-07 15:51 INFO moisture: raw=484 fault=0
+2026-12-07 16:11 INFO light: bright=1 fault=0
+2026-12-07 16:11 INFO moisture: raw=482 fault=0
+2026-12-07 16:31 INFO light: bright=0 fault=0
+2026-12-07 16:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=43 faults=0 store_errors=0, restarts=1
+2026-12-07 16:31 INFO moisture: raw=482 fault=0
+2026-12-07 16:31 INFO moisture: heartbeat: readings=13 faults=0 store_errors=0
+2026-12-07 16:51 INFO light: bright=0 fault=0
+2026-12-07 16:51 INFO moisture: raw=482 fault=0
+2026-12-07 17:11 INFO light: bright=0 fault=0
+2026-12-07 17:11 WARN light: too dark (3 dark readings in a row)
+2026-12-07 17:11 INFO NOTIFY light: too dark
+2026-12-07 17:11 INFO moisture: raw=482 fault=0
+2026-12-07 17:31 INFO light: bright=0 fault=0
+2026-12-07 17:31 WARN light: too dark (3 dark readings in a row)
+2026-12-07 17:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=46 faults=0 store_errors=0, restarts=1
+2026-12-07 17:31 INFO moisture: raw=481 fault=0
+2026-12-07 17:31 INFO moisture: heartbeat: readings=16 faults=0 store_errors=0
+2026-12-07 17:51 INFO light: bright=0 fault=0
+2026-12-07 17:51 WARN light: too dark (3 dark readings in a row)
+2026-12-07 17:51 INFO moisture: raw=482 fault=0
+2026-12-07 18:11 INFO light: outside 08:00-18:00, readings paused
+2026-12-07 18:11 INFO moisture: raw=483 fault=0
+2026-12-07 18:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-07 18:31 INFO moisture: raw=483 fault=0
+2026-12-07 18:31 INFO moisture: heartbeat: readings=19 faults=0 store_errors=0
+2026-12-07 18:51 INFO moisture: raw=482 fault=0
+2026-12-07 19:11 INFO moisture: raw=483 fault=0
+2026-12-07 19:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-07 19:31 INFO moisture: raw=482 fault=0
+2026-12-07 19:31 INFO moisture: heartbeat: readings=22 faults=0 store_errors=0
+2026-12-07 19:51 INFO moisture: raw=483 fault=0
+2026-12-07 20:11 INFO moisture: raw=483 fault=0
+2026-12-07 20:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-07 20:31 INFO moisture: raw=484 fault=0
+2026-12-07 20:31 INFO moisture: heartbeat: readings=25 faults=0 store_errors=0
+2026-12-07 20:51 INFO moisture: raw=483 fault=0
+2026-12-07 21:11 INFO moisture: raw=482 fault=0
+2026-12-07 21:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-07 21:31 INFO moisture: raw=483 fault=0
+2026-12-07 21:31 INFO moisture: heartbeat: readings=28 faults=0 store_errors=0
+2026-12-07 21:51 INFO moisture: raw=483 fault=0
+2026-12-07 22:11 INFO moisture: raw=483 fault=0
+2026-12-07 22:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-07 22:31 INFO moisture: raw=482 fault=0
+2026-12-07 22:31 INFO moisture: heartbeat: readings=31 faults=0 store_errors=0
+2026-12-07 22:51 INFO moisture: raw=483 fault=0
+2026-12-07 23:11 INFO moisture: raw=483 fault=0
+2026-12-07 23:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-07 23:31 INFO moisture: raw=482 fault=0
+2026-12-07 23:31 INFO moisture: heartbeat: readings=34 faults=0 store_errors=0
+2026-12-07 23:51 INFO moisture: raw=481 fault=0
+2026-12-08 00:11 INFO moisture: raw=483 fault=0
+2026-12-08 00:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-08 00:31 INFO moisture: raw=484 fault=0
+2026-12-08 00:31 INFO moisture: heartbeat: readings=37 faults=0 store_errors=0
+2026-12-08 00:51 INFO moisture: raw=485 fault=0
+2026-12-08 01:11 INFO moisture: raw=484 fault=0
+2026-12-08 01:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-08 01:31 INFO moisture: raw=484 fault=0
+2026-12-08 01:31 INFO moisture: heartbeat: readings=40 faults=0 store_errors=0
+2026-12-08 01:51 INFO moisture: raw=484 fault=0
+2026-12-08 02:11 INFO moisture: raw=486 fault=0
+2026-12-08 02:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-08 02:31 INFO moisture: raw=486 fault=0
+2026-12-08 02:31 INFO moisture: heartbeat: readings=43 faults=0 store_errors=0
+2026-12-08 02:51 INFO moisture: raw=487 fault=0
+2026-12-08 03:11 INFO moisture: raw=488 fault=0
+2026-12-08 03:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-08 03:31 INFO moisture: raw=486 fault=0
+2026-12-08 03:31 INFO moisture: heartbeat: readings=46 faults=0 store_errors=0
+2026-12-08 03:51 INFO moisture: raw=488 fault=0
+2026-12-08 04:11 INFO moisture: raw=488 fault=0
+2026-12-08 04:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-08 04:31 INFO moisture: raw=487 fault=0
+2026-12-08 04:31 INFO moisture: heartbeat: readings=49 faults=0 store_errors=0
+2026-12-08 04:51 INFO moisture: raw=488 fault=0
+2026-12-08 05:11 INFO moisture: raw=488 fault=0
+2026-12-08 05:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-08 05:31 INFO moisture: raw=487 fault=0
+2026-12-08 05:31 INFO moisture: heartbeat: readings=52 faults=0 store_errors=0
+2026-12-08 05:51 INFO moisture: raw=487 fault=0
+2026-12-08 06:11 INFO moisture: raw=488 fault=0
+2026-12-08 06:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-08 06:31 INFO moisture: raw=487 fault=0
+2026-12-08 06:31 INFO moisture: heartbeat: readings=55 faults=0 store_errors=0
+2026-12-08 06:51 INFO moisture: raw=489 fault=0
+2026-12-08 07:11 INFO moisture: raw=489 fault=0
+2026-12-08 07:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=47 faults=0 store_errors=0, restarts=1
+2026-12-08 07:31 INFO moisture: raw=488 fault=0
+2026-12-08 07:31 INFO moisture: heartbeat: readings=58 faults=0 store_errors=0
+2026-12-08 07:51 INFO moisture: raw=488 fault=0
+2026-12-08 08:11 INFO light: inside 08:00-18:00, readings resumed
+2026-12-08 08:11 INFO light: bright=1 fault=0
+2026-12-08 08:11 INFO moisture: raw=489 fault=0
+2026-12-08 08:31 INFO light: bright=1 fault=0
+2026-12-08 08:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=49 faults=0 store_errors=0, restarts=1
+2026-12-08 08:31 INFO moisture: raw=491 fault=0
+2026-12-08 08:31 INFO moisture: heartbeat: readings=61 faults=0 store_errors=0
+2026-12-08 08:51 INFO light: bright=1 fault=0
+2026-12-08 08:51 INFO moisture: raw=489 fault=0
+2026-12-08 09:11 INFO light: bright=1 fault=0
+2026-12-08 09:11 INFO moisture: raw=489 fault=0
+2026-12-08 09:31 INFO light: bright=1 fault=0
+2026-12-08 09:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=52 faults=0 store_errors=0, restarts=1
+2026-12-08 09:31 INFO moisture: raw=491 fault=0
+2026-12-08 09:31 INFO moisture: heartbeat: readings=64 faults=0 store_errors=0
+2026-12-08 09:51 INFO light: bright=1 fault=0
+2026-12-08 09:51 INFO moisture: raw=490 fault=0
+2026-12-08 10:11 INFO light: bright=1 fault=0
+2026-12-08 10:11 INFO moisture: raw=490 fault=0
+2026-12-08 10:31 INFO light: bright=1 fault=0
+2026-12-08 10:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=55 faults=0 store_errors=0, restarts=1
+2026-12-08 10:31 INFO moisture: raw=491 fault=0
+2026-12-08 10:31 INFO moisture: heartbeat: readings=67 faults=0 store_errors=0
+2026-12-08 10:51 INFO light: bright=1 fault=0
+2026-12-08 10:51 INFO moisture: raw=491 fault=0
+2026-12-08 11:11 INFO light: bright=1 fault=0
+2026-12-08 11:11 INFO moisture: raw=492 fault=0
+2026-12-08 11:31 INFO light: bright=1 fault=0
+2026-12-08 11:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=58 faults=0 store_errors=0, restarts=1
+2026-12-08 11:31 INFO moisture: raw=494 fault=0
+2026-12-08 11:31 INFO moisture: heartbeat: readings=70 faults=0 store_errors=0
+2026-12-08 11:51 INFO light: bright=1 fault=0
+2026-12-08 11:51 INFO moisture: raw=493 fault=0
+2026-12-08 12:11 INFO light: bright=1 fault=0
+2026-12-08 12:11 INFO moisture: raw=492 fault=0
+2026-12-08 12:31 INFO light: bright=1 fault=0
+2026-12-08 12:31 INFO parent: heartbeat: child pid 3623 alive, rss parent=1520 kB child=1528 kB, light readings=61 faults=0 store_errors=0, restarts=1
+2026-12-08 12:31 INFO light: signal 15, exiting
+2026-12-08 12:31 INFO moisture: signal 15, exiting
+2026-12-08 12:31 INFO moisture: exit 0
+2026-12-08 12:31 INFO parent: child pid 3623 exited with status 0
+2026-12-08 12:31 INFO light: exit 0

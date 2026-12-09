@@ -1,0 +1,167 @@
+2026-12-08 16:04 INFO parent: started moisture child pid 5741
+2026-12-08 16:04 INFO store: light.ring opened: 0 valid, 0 bad, next slot 0 seq 1
+2026-12-08 16:04 INFO light: heartbeat: started, interval 5s, ring data/light.ring
+2026-12-08 16:04 INFO light: bright=1 fault=0
+2026-12-08 16:04 INFO store: moisture.ring opened: 0 valid, 0 bad, next slot 0 seq 1
+2026-12-08 16:04 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:04 INFO moisture: raw=501 fault=0
+2026-12-08 16:04 INFO light: bright=1 fault=0
+2026-12-08 16:04 INFO moisture: raw=500 fault=0
+2026-12-08 16:04 INFO light: bright=1 fault=0
+2026-12-08 16:04 INFO moisture: raw=500 fault=0
+2026-12-08 16:04 INFO light: bright=1 fault=0
+2026-12-08 16:04 INFO moisture: raw=501 fault=0
+2026-12-08 16:04 INFO light: bright=1 fault=0
+2026-12-08 16:04 INFO moisture: raw=501 fault=0
+2026-12-08 16:04 ERROR parent: child pid 5741 died (signal 9), re-fork #1 in 1 s
+2026-12-08 16:04 INFO parent: started moisture child pid 6009
+2026-12-08 16:04 INFO store: moisture.ring opened: 5 valid, 0 bad, next slot 5 seq 6
+2026-12-08 16:04 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:04 INFO moisture: raw=500 fault=0
+2026-12-08 16:04 INFO light: bright=1 fault=0
+2026-12-08 16:04 INFO moisture: raw=500 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 INFO moisture: raw=500 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 INFO moisture: raw=500 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 ERROR parent: child pid 6009 died (signal 9), re-fork #2 in 2 s
+2026-12-08 16:05 INFO parent: started moisture child pid 6543
+2026-12-08 16:05 INFO store: moisture.ring opened: 9 valid, 0 bad, next slot 9 seq 10
+2026-12-08 16:05 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:05 INFO moisture: raw=500 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 INFO moisture: raw=500 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 INFO moisture: raw=501 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 INFO moisture: raw=500 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 ERROR parent: child pid 6543 died (signal 9), re-fork #3 in 4 s
+2026-12-08 16:05 INFO parent: started moisture child pid 7587
+2026-12-08 16:05 INFO store: moisture.ring opened: 13 valid, 0 bad, next slot 13 seq 14
+2026-12-08 16:05 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:05 INFO moisture: raw=500 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 INFO moisture: raw=501 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 INFO moisture: raw=500 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 INFO moisture: raw=500 fault=0
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 ERROR parent: child pid 7587 died (signal 9), re-fork #4 in 8 s
+2026-12-08 16:05 INFO light: bright=1 fault=0
+2026-12-08 16:05 INFO parent: started moisture child pid 9655
+2026-12-08 16:05 INFO store: moisture.ring opened: 17 valid, 0 bad, next slot 17 seq 18
+2026-12-08 16:05 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:05 INFO moisture: raw=501 fault=0
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 INFO moisture: raw=501 fault=0
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 INFO moisture: raw=500 fault=0
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 ERROR parent: child pid 9655 died (signal 9), re-fork #5 in 16 s
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 INFO parent: started moisture child pid 13748
+2026-12-08 16:06 INFO store: moisture.ring opened: 20 valid, 0 bad, next slot 20 seq 21
+2026-12-08 16:06 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:06 INFO moisture: raw=499 fault=0
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 INFO moisture: raw=500 fault=0
+2026-12-08 16:06 ERROR parent: child pid 13748 died (signal 9), re-fork #6 in 32 s
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:06 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO parent: started moisture child pid 21896
+2026-12-08 16:07 INFO store: moisture.ring opened: 22 valid, 0 bad, next slot 22 seq 23
+2026-12-08 16:07 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:07 INFO moisture: raw=500 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO moisture: raw=500 fault=0
+2026-12-08 16:07 ERROR parent: child pid 21896 died (signal 9), re-fork #7 in 60 s
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:07 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO parent: started moisture child pid 37135
+2026-12-08 16:08 INFO store: moisture.ring opened: 24 valid, 0 bad, next slot 24 seq 25
+2026-12-08 16:08 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:08 INFO moisture: raw=499 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO moisture: raw=499 fault=0
+2026-12-08 16:08 ERROR parent: child pid 37135 died (signal 9), re-fork #8 in 60 s
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:08 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO parent: started moisture child pid 52437
+2026-12-08 16:09 INFO store: moisture.ring opened: 26 valid, 0 bad, next slot 26 seq 27
+2026-12-08 16:09 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:09 INFO moisture: raw=500 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO moisture: raw=500 fault=0
+2026-12-08 16:09 ERROR parent: child pid 52437 died (signal 9), re-fork #9 in 60 s
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:09 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO parent: started moisture child pid 67761
+2026-12-08 16:10 INFO store: moisture.ring opened: 28 valid, 0 bad, next slot 28 seq 29
+2026-12-08 16:10 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:10 INFO moisture: raw=500 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO moisture: raw=501 fault=0
+2026-12-08 16:10 ERROR parent: child pid 67761 died (signal 9), re-fork #10 in 60 s
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:10 INFO light: bright=1 fault=0
+2026-12-08 16:11 INFO light: bright=1 fault=0
+2026-12-08 16:11 INFO light: bright=1 fault=0
+2026-12-08 16:11 INFO light: bright=1 fault=0
+2026-12-08 16:11 INFO light: bright=1 fault=0
+2026-12-08 16:11 INFO light: bright=1 fault=0
+2026-12-08 16:11 INFO parent: started moisture child pid 83026
+2026-12-08 16:11 INFO store: moisture.ring opened: 30 valid, 0 bad, next slot 30 seq 31
+2026-12-08 16:11 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:11 INFO moisture: raw=499 fault=0
+2026-12-08 16:11 INFO light: bright=1 fault=0
+2026-12-08 16:11 INFO moisture: raw=500 fault=0
+2026-12-08 16:11 INFO light: bright=1 fault=0
+2026-12-08 16:11 INFO light: signal 15, exiting
+2026-12-08 16:11 INFO moisture: signal 15, exiting
+2026-12-08 16:11 INFO moisture: exit 0
+2026-12-08 16:11 INFO parent: child pid 83026 exited with status 0
+2026-12-08 16:11 INFO light: exit 0

@@ -1,0 +1,20 @@
+soak: soak/2026-12-06_1231
+start: 2026-12-06 12:31 INFO parent: started moisture child pid 1803
+end:   2026-12-08 12:31 INFO light: exit 0
+duration: 48 h 0 min (2880 min, from log stamps)
+heartbeats (parent): 48
+heartbeat gaps over 65 min:
+  none
+rss: parent first=1520 last=1520 max=1520 kB; child first=1532 last=1528 max=1532 kB
+child restarts (re-fork lines): 1
+faults: injected kill -9=1, light fault readings=0, moisture fault readings=0, sensor fault lines=0
+alerts (NOTIFY lines): 2
+ERROR lines: 1
+WARN lines: 6 (grouped by message, pids and numbers kept)
+      6 WARN light: too dark (3 dark readings in a row)
+light exit 0: yes; moisture exit 0: yes; child reaped with status 0: yes
+both processes exited 0: yes
+--- faults.txt
+2026-12-06 12:31:22 start: parent pid 1801, fault after 86400s, stop after 172800s
+2026-12-07 12:31:22 fault: kill -9 moisture child pid 1803
+2026-12-08 12:31:22 stop: SIGTERM parent pid 1801

@@ -1,0 +1,30 @@
+2026-12-08 16:22 INFO parent: started moisture child pid 83792
+2026-12-08 16:22 INFO store: r2.ring opened: 0 valid, 0 bad, next slot 0 seq 1
+2026-12-08 16:22 INFO light: heartbeat: started, interval 5s, ring /tmp/faults/r2.ring
+2026-12-08 16:22 INFO light: bright=1 fault=0
+2026-12-08 16:22 INFO store: moisture.ring opened: 178 valid, 0 bad, next slot 178 seq 179
+2026-12-08 16:22 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:22 INFO moisture: raw=500 fault=0
+2026-12-08 16:22 INFO light: bright=1 fault=0
+2026-12-08 16:22 INFO moisture: raw=499 fault=0
+2026-12-08 16:22 INFO light: bright=1 fault=0
+2026-12-08 16:22 INFO moisture: raw=500 fault=0
+2026-12-08 16:22 INFO light: bright=1 fault=0
+2026-12-08 16:22 INFO moisture: raw=500 fault=0
+2026-12-08 16:22 INFO light: bright=1 fault=0
+2026-12-08 16:22 INFO moisture: raw=501 fault=0
+2026-12-08 16:22 INFO light: bright=1 fault=0
+2026-12-08 16:22 INFO moisture: raw=500 fault=0
+2026-12-08 16:23 INFO light: bright=1 fault=0
+2026-12-08 16:23 INFO moisture: raw=501 fault=0
+2026-12-08 16:23 INFO light: bright=1 fault=0
+2026-12-08 16:23 INFO moisture: raw=501 fault=0
+2026-12-08 16:23 INFO light: bright=1 fault=0
+2026-12-08 16:23 INFO moisture: raw=501 fault=0
+2026-12-08 16:23 INFO light: bright=1 fault=0
+2026-12-08 16:23 INFO moisture: raw=500 fault=0
+2026-12-08 16:23 INFO light: signal 15, exiting
+2026-12-08 16:23 INFO moisture: signal 15, exiting
+2026-12-08 16:23 INFO moisture: exit 0
+2026-12-08 16:23 INFO parent: child pid 83792 exited with status 0
+2026-12-08 16:23 INFO light: exit 0

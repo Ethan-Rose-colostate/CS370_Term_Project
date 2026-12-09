@@ -1,0 +1,3 @@
+2026-12-06 12:31:22 start: parent pid 1801, fault after 86400s, stop after 172800s
+2026-12-07 12:31:22 fault: kill -9 moisture child pid 1803
+2026-12-08 12:31:22 stop: SIGTERM parent pid 1801

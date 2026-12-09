@@ -1,0 +1,51 @@
+2026-12-08 16:26 INFO parent: started moisture child pid 83827
+2026-12-08 16:26 INFO store: r2b.ring opened: 0 valid, 0 bad, next slot 0 seq 1
+2026-12-08 16:26 INFO light: heartbeat: started, interval 5s, ring /tmp/faults/r2b.ring
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 INFO store: moisture.ring opened: 193 valid, 0 bad, next slot 193 seq 194
+2026-12-08 16:26 INFO moisture: heartbeat: started, interval 5s, ring data/moisture.ring
+2026-12-08 16:26 INFO moisture: raw=500 fault=0
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 WARN light: gpio read failed x3 (errno=13), skipped
+2026-12-08 16:26 INFO light: bright=0 fault=1
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 INFO moisture: raw=501 fault=0
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 WARN light: gpio read failed x3 (errno=13), skipped
+2026-12-08 16:26 INFO light: bright=0 fault=1
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 INFO moisture: raw=501 fault=0
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 WARN light: gpio read failed x3 (errno=13), skipped
+2026-12-08 16:26 INFO light: bright=0 fault=1
+2026-12-08 16:26 WARN light: sensor fault
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 INFO moisture: raw=499 fault=0
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 WARN light: gpio read failed x3 (errno=13), skipped
+2026-12-08 16:26 INFO light: bright=0 fault=1
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 INFO moisture: raw=499 fault=0
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 WARN light: gpio read failed x3 (errno=13), skipped
+2026-12-08 16:26 INFO light: bright=0 fault=1
+2026-12-08 16:26 WARN light: open /dev/gpiochip0 failed (errno=13)
+2026-12-08 16:26 INFO moisture: raw=499 fault=0
+2026-12-08 16:26 INFO light: bright=1 fault=0
+2026-12-08 16:26 INFO light: sensor recovered
+2026-12-08 16:26 INFO light: bright=1 fault=0
+2026-12-08 16:26 INFO moisture: raw=499 fault=0
+2026-12-08 16:26 INFO light: bright=1 fault=0
+2026-12-08 16:26 INFO moisture: raw=499 fault=0
+2026-12-08 16:26 INFO light: bright=1 fault=0
+2026-12-08 16:26 INFO moisture: raw=499 fault=0
+2026-12-08 16:26 INFO light: signal 15, exiting
+2026-12-08 16:26 INFO moisture: signal 15, exiting
+2026-12-08 16:26 INFO moisture: exit 0
+2026-12-08 16:26 INFO parent: child pid 83827 exited with status 0
+2026-12-08 16:26 INFO light: exit 0

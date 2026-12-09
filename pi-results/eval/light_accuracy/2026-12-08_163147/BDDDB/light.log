@@ -1,0 +1,70 @@
+2026-12-08 16:32 INFO parent: started moisture child pid 90027
+2026-12-08 16:32 INFO store: light.ring opened: 0 valid, 0 bad, next slot 0 seq 1
+2026-12-08 16:32 INFO light: heartbeat: started, interval 1s, ring data/light.ring
+2026-12-08 16:32 INFO light: bright=1 fault=0
+2026-12-08 16:32 INFO store: moisture.ring opened: 0 valid, 0 bad, next slot 0 seq 1
+2026-12-08 16:32 INFO moisture: heartbeat: started, interval 1s, ring data/moisture.ring
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 INFO moisture: raw=501 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 WARN light: too dark (3 dark readings in a row)
+2026-12-08 16:32 INFO NOTIFY light: too dark
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=1 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=1 fault=0
+2026-12-08 16:32 INFO moisture: raw=499 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 WARN light: too dark (3 dark readings in a row)
+2026-12-08 16:32 INFO NOTIFY light: too dark
+2026-12-08 16:32 INFO moisture: raw=501 fault=0
+2026-12-08 16:32 INFO light: bright=1 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=1 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 INFO moisture: raw=501 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 INFO moisture: raw=501 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 WARN light: too dark (3 dark readings in a row)
+2026-12-08 16:32 INFO NOTIFY light: too dark
+2026-12-08 16:32 INFO moisture: raw=501 fault=0
+2026-12-08 16:32 INFO light: bright=1 fault=0
+2026-12-08 16:32 INFO moisture: raw=501 fault=0
+2026-12-08 16:32 INFO light: bright=1 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 INFO moisture: raw=501 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 WARN light: too dark (3 dark readings in a row)
+2026-12-08 16:32 INFO NOTIFY light: too dark
+2026-12-08 16:32 INFO moisture: raw=501 fault=0
+2026-12-08 16:32 INFO light: bright=1 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=1 fault=0
+2026-12-08 16:32 INFO moisture: raw=501 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 INFO moisture: raw=501 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=0 fault=0
+2026-12-08 16:32 WARN light: too dark (3 dark readings in a row)
+2026-12-08 16:32 INFO NOTIFY light: too dark
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: bright=1 fault=0
+2026-12-08 16:32 INFO moisture: raw=500 fault=0
+2026-12-08 16:32 INFO light: signal 15, exiting
+2026-12-08 16:32 INFO moisture: signal 15, exiting
+2026-12-08 16:32 INFO moisture: exit 0
+2026-12-08 16:32 INFO parent: child pid 90027 exited with status 0
+2026-12-08 16:32 INFO light: exit 0
