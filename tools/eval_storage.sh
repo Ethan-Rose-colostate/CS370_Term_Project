@@ -404,7 +404,7 @@ EOF
 
 # --- 5b: fsync vs no fsync --------------------------------------------------
 # times TRACE: pwrite64 + fsync ms per record on the ring.
-times() {
+rec_times() {
 	awk '
 	function dur(   d) {
 		if (match($0, /<[0-9.]+>$/) == 0)
@@ -453,7 +453,7 @@ fsync_run() {
 	stop "5b $name"
 	dump "$dir/ring.dump"
 	drop_tmp
-	times "$dir/trace" >"$dir/times.ms"
+	rec_times "$dir/trace" >"$dir/times.ms"
 	read -r n p50 p90 max <<EOF
 $(pcts "$dir/times.ms")
 EOF
