@@ -122,4 +122,4 @@ Each partner reviews every change to the other's parts.
 - Hang detection was dropped: the parent only notices the moisture child exiting (`SIGCHLD`), not hanging.
 - Light retention is about 72 days, not 30 (30 readings a day across 2,160 slots).
 - LED alert dropped; alerts are saved to data/alerts.log instead.
-- Clock re-stamping dropped; a wrong clock is detected and logged, not corrected.
+- The 10:00–18:00 "too dark" alert window runs past sunset in winter: the soak sent "too dark" at 17:11 on Dec 6 and Dec 7, which was just nightfall. Not changed because of the feature freeze; the planned fix is to calculate sunset from the device's latitude and longitude and end the alert window a little before it (see EVALUATION.md §6).
