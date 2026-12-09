@@ -27,14 +27,13 @@ Key for result labels:
 | moisture | idle | 301 | 0.56 ms | 0.60 ms | 0.76 ms | 0.93 ms |
 | moisture | loaded | 301 | 0.29 ms | 3.44 ms | 4.15 ms | 7.89 ms |
 
-Pi, test build (`-i 1`), about 5 minutes per load, measured with `strace` from the start of the sensor read to the end of the ring `fsync`. "Loaded" ran `stress-ng` on all cores. The loaded p50 is lower than idle, likely because the CPU stays at full clock speed under load. The load shows up in the tail: p90 to max is 3–10× higher. Every reading reached storage in under 10 ms. Raw data: `pi-results/eval/timing/2026-12-08_155429/`.
+Pi, test build (`-i 1`), about 5 minutes per load, measured with `strace` from the start of the sensor read to the end of the ring `fsync`. "Loaded" ran `stress-ng` on all cores. The loaded p50 is lower than idle, likely because the CPU stays at full clock speed under load. The load shows up in the tail: p90 to max is 3–10× higher. Raw data: `pi-results/eval/timing/2026-12-08_155429/`. These runs kept the ring files in `/tmp`, which is a RAM disk (tmpfs) on this OS, so the times leave out the flash drive's `fsync` cost. §5b measured that cost on the flash drive: about 7 ms at p50 and 16 ms at worst, so sample to durable storage on the deployed drive is roughly 7–17 ms.
 
 ### Notification time
 
 | Alert | Trials | p50 | p90 | p99 | max |
 |---|---|---|---|---|---|
 | light "too dark" | 12 | < 1 min | < 1 min | < 1 min | < 1 min |
-| moisture "time to water" | | | | | |
 
 Light: 10 alerts from §3a (Pi, test build) and 2 from the soak (Pi). Each alert was saved in the same loop pass as the 3rd dark reading, and every one has the same minute stamp as that reading. Logs are stamped to the minute, so time under a minute was not measured.
 
@@ -81,21 +80,21 @@ Pi. Started 2026-12-06 12:31 and stopped 2026-12-08 12:31 (48 h 0 min). The pare
 
 Pi, test build. Readings were fed from a script (B = bright, D = dark, F = fault), and each sequence ran 5 times. There were no false or missed alerts. A long dark run alerts only once, and a fault in the middle breaks the streak. Raw data: `pi-results/eval/light_accuracy/2026-12-08_163147/`.
 
-### 3b. Moisture "time to water" [EVAN]
-
 ## 4. Fault-injection results [SHARED]
 
 | # | Failure mode | Owner | Injected | What the system did | Where |
 |---|---|---|---|---|---|
-| 1 | Moisture probe unplugged, or shorted by water | EVAN | | | |
+| 1 | Moisture probe unplugged, or shorted by water | EVAN | Not injected | Not tested (see §6) | n/a |
 | 2 | Light sensor GPIO read error | ETHAN | `chmod 000 /dev/gpiochip0` before start, restored after | Each read failed 3 times and stored a fault record. After 3 fault records it logged `WARN light: sensor fault`, and after access came back it logged `INFO light: sensor recovered`. Moisture readings kept going. | `pi-results/eval/faults/row2b.log` |
 | 3 | Child (moisture monitor) crashes or is killed | ETHAN | `kill -9` at 24 h in the soak, plus 10 kills in §5a | Re-forked every time, with no light readings missed | soak `plant.log` line 164; §5a |
 | 4 | Parent (light monitor) crashes or is killed | ETHAN | `kill -9` the light process | Light readings and status entries stopped. The child kept storing moisture readings until it was stopped. | `pi-results/eval/faults/row5.log` |
-| 5 | Storage: power lost mid-write | EVAN | | | |
-| 6 | Storage: SD write fails | EVAN | | | |
+| 5 | Storage: power lost mid-write | EVAN | `kill -9` at a random point 20 times, then one record overwritten with junk to simulate a torn write | Every restart reopened the ring with 0 bad records and nothing logged as stored was missing. The junk record failed its CRC and was thrown out (108 valid, 1 bad); a bad record was never read as valid. | `eval/storage/2026-12-08_193338/row5/` on the Pi (not in the repo) |
+| 6 | Storage: SD write fails | EVAN | `strace` made every `fsync` after the 4th fail with EIO | Logged `ERROR store: moisture.ring fsync failed (errno=5)` and `WARN moisture: reading not stored` for each of 14 readings, kept taking readings, and exited 0 on SIGTERM. The failed readings were not kept anywhere. | `eval/storage/2026-12-08_193338/row6/` on the Pi (not in the repo) |
 | 7 | System clock wrong after power cut | SHARED | Status page clock check given a phone time more than 2 min off the Pi's clock | Logged `WARN clock: inaccurate needs correction`. Readings kept going, and stored times were not changed. | `pi-results/eval/faults/row8.log` |
 
 ### 4.1 Moisture probe unplugged, or shorted by water [EVAN]
+
+Not injected; see §6.
 
 ### 4.2 Light sensor GPIO read error [ETHAN]
 
@@ -137,7 +136,26 @@ After the parent was killed, no more light readings were logged, while the child
 
 ### 4.5 Storage: power lost mid-write [EVAN]
 
+Pi, ring on the flash drive. 20 rounds of `kill -9` at a random point 1–3 s into a run, each followed by a restart on the same ring; round 20 reopened with 106 valid, 0 bad. Then one record was overwritten with junk using `dd`:
+
+```
+ringdump before / after dd:  109 valid, 0 bad / 108 valid, 1 bad
+restart opened:              108 valid, 1 bad
+bad CRC ever read as valid:  no
+```
+
+`kill -9` stops the process but keeps the page cache, so it tests a crash, not a real power cut. The junk record stands in for a half-written record after a power cut.
+
 ### 4.6 Storage: SD write fails [EVAN]
+
+Pi, 15 s run with every `fsync` after the 4th failing with EIO (injected with `strace`):
+
+```
+14x ERROR store: moisture.ring fsync failed (errno=5)
+14x WARN moisture: reading not stored (raw=N fault=0)
+```
+
+The program kept running and logged 16 readings; 14 were not stored, and the ring held 3 records afterwards. It exited 0 on SIGTERM.
 
 ### 4.7 System clock wrong after power cut [SHARED]
 
@@ -173,6 +191,13 @@ Pi, test build (`-i 5`), 420 s per mode. With restart on, every kill was re-fork
 
 ### 5b. D: fsync vs no fsync [EVAN]
 
+| Mode | Records stored | Write + fsync p50 | p90 | max |
+|---|---|---|---|---|
+| fsync | 61 | 7.17 ms | 10.93 ms | 16.33 ms |
+| no fsync | 61 | 0.11 ms | 5.22 ms | 8.18 ms |
+
+Pi, ring on the flash drive, `-i 1` for 60 s each under `strace -T`; "no fsync" used `strace -e inject=fsync:retval=0` so `src/` was not changed. `fsync` costs about 7 ms per reading, which is nothing next to a 20-minute reading interval. Without it, most writes return at once, but some still take up to 8 ms when the kernel flushes on its own. A `kill -9` mid-run lost nothing in either mode (35 of 35 and 39 of 39 logged records found on restart), because the page cache survives a killed process; only a power cut would show the difference, and that was not tested. Raw data: `eval/storage/2026-12-08_193338/` on the Pi (not in the repo).
+
 ## 6. Limitations [SHARED]
 
 - Dusk alert: the soak logged `NOTIFY light: too dark` at 17:11 on both days. That's normal sunset, not a problem for the plant. The planned fix is to calculate sunset from the device's latitude and longitude and end the alert window a little before it.
@@ -180,4 +205,8 @@ Pi, test build (`-i 5`), 420 s per mode. With restart on, every kill was re-fork
 - Nothing restarts a dead parent, so light monitoring stops until a person restarts it (row 4).
 - The clock is only flagged, and stored timestamps are never corrected (row 7).
 - From the review of the moisture alert: the "notified" flag lives only in memory, so a restart can send a duplicate alert. Fast restarts (1, 2, 4 s) can also fake a 3-reading dry streak in about 3 s.
+- Moisture alert accuracy was not measured separately; the "time to water" rule uses the same 3-in-a-row logic as the light alert measured in §3a, and alerts only fire 10:00–18:00.
+- Moisture probe unplugged or in water (row 1) was not injected; the rail-value fault check is in the code but was not tested on the Pi.
+- No real power cut was tested; row 5 and §5b use `kill -9` and a junk record instead.
+- When a write fails, the reading is lost; it is not held in memory and retried (row 6).
 - Accuracy and restart tests used a test build with scripted readings and short intervals, not the 20-minute deployed timing.
