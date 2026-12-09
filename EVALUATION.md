@@ -40,6 +40,8 @@ Light: 10 alerts from §3a (Pi, test build) and 2 from the soak (Pi). Each alert
 
 ## 2. Resource footprint [SHARED]
 
+### Steady state
+
 | Process | Load | CPU time / elapsed | RSS |
 |---|---|---|---|
 | parent | idle | < 0.02% (0.00 s in 60 s) | 1540 kB |
